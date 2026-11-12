@@ -26,6 +26,8 @@ set_prop(hal_camera_default, vendor_camera_sensor_prop)
 
 dontaudit hal_camera graphics_device:dir search;
 dontaudit hal_camera_default default_prop:file read;
+# CamX probes /data/local/tmp for debug dumps; nothing is written there
+dontaudit hal_camera_default { shell_data_file system_data_file }:dir search;
 
 # Allow camera HAL to read serial number (Android 17)
 get_prop(hal_camera_default, serialno_prop)
