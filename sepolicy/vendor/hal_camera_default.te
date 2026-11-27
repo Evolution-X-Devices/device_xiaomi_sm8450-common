@@ -29,3 +29,4 @@ dontaudit hal_camera_default default_prop:file read;
 
 # Allow camera HAL to read serial number (Android 17)
 get_prop(hal_camera_default, serialno_prop)
+allow hal_camera_default cgroup:file rw_file_perms;
