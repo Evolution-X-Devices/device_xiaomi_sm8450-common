@@ -108,6 +108,10 @@ on property:sys.boot_completed=1
     # Dynamically set IRQ affinity for KGSL and DRM
     exec u:r:vendor_qti_init_shell:s0 -- /vendor/bin/init.xiaomi_sm8450.sh
 
+    # Allow camera HAL to boost camera-daemon CPU shares
+    chown cameraserver camera /dev/cpuctl/camera-daemon/cpu.shares
+    chmod 0664 /dev/cpuctl/camera-daemon/cpu.shares
+
 on property:persist.sys.xtra-daemon.enabled=*
     restart loc_launcher
 
