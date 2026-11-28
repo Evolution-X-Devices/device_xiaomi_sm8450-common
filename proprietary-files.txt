@@ -136,9 +136,9 @@ vendor/lib64/vendor.qti.diaghal@1.0.so;MODULE_SUFFIX=_vendor
 # Display HDR - from ingot-user 14 UKQ1.240227.165 release-keys
 vendor/lib64/libgame_enhance.so|4432e47d990e98edb141becc345a92d03df26bf4
 
-# Display HDR dynamic
-vendor/lib64/libhdrdynamic.so
-vendor/lib64/libhdrdynamicootf.so
+# Display HDR dynamic - from peridot OS3.0.4.0.WNPMIXM
+vendor/lib64/libhdrdynamic.so|f83d29e2227a641e0ecce8d5dc8d4745509d7b3d
+vendor/lib64/libhdrdynamicootf.so|432abb2677e2ed4a6c32524129bda568e878ad0e
 
 # Display SDM - from ingot-user 14 UKQ1.240227.165 release-keys
 vendor/etc/display/DPU8__.xml|2360038d60e9dff36d7f14a59a25da74bac1abe4|959399651711302788debc5fbf2ac9ea814e6b68
