@@ -86,16 +86,7 @@ void NonUiNotifier::notify() {
     }
 
     while (mActive) {
-        int rc = poll(pollfds, paths.size(), 500);
-        if (rc < 0) {
-            LOG(ERROR) << "failed to poll, err: " << rc;
-            continue;
-        }
-        if (rc == 0) {
-            continue;
-        }
-
-        // Read every node, even once one is enabled: an unread sysfs node
+        // Read every node initially and on each wake-up: an unread sysfs node
         // keeps its event pending and poll() returns at once forever.
         bool enabled = false;
         for (size_t i = 0; i < paths.size(); ++i) {
@@ -113,6 +104,16 @@ void NonUiNotifier::notify() {
             if (res != Result::OK) {
                 LOG(DEBUG) << "failed to disable sensor";
             }
+        }
+
+        // Wake up regularly to check for shutdown, but only go through the nodes
+        // again when one of them changed.
+        int rc;
+        do {
+            rc = poll(pollfds, paths.size(), 500);
+        } while (mActive && rc == 0);
+        if (rc < 0) {
+            LOG(ERROR) << "failed to poll, err: " << rc;
         }
     }
 }
