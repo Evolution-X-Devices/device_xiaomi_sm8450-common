@@ -857,7 +857,7 @@ vendor/lib64/libshsc.so|4ab216b4ed1473da5e9f767adebdede85e01814e
 
 # Display (HDR) - from PDX257 ELBE-1.1.0-REL-260522-1202
 vendor/lib64/libhdr_stub.so|abd6e114d700359075ed25bfd36ef5efb42f8e15
-vendor/lib64/libhdr_tm.so|f646ac9a8902bde6607bdeb486d6eb4c681f8793
+vendor/lib64/libhdr_tm.so|f646ac9a8902bde6607bdeb486d6eb4c681f8793|21eda6713e517950115bae54043dca0e67d79410
 
 # Display (HWC) - from PDX257 ELBE-1.1.0-REL-260522-1202
 vendor/lib64/libmemutils.so|c99fd187b8abae26051174db1038cd5f88cc4c8b
