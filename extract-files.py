@@ -177,6 +177,17 @@ blob_fixups: blob_fixups_user_type = {
             '44 50 55 38 33 30 2e 78 6d 6c',
             '44 50 55 38 5f 5f 2e 78 6d 6c',
         ),
+    'vendor/lib64/libhdr_tm.so': blob_fixup()
+        # HdrImp::GetHdrVer() formats major version as "3", while libsdmextension
+        # checks strictly for "2.0"/"3.0"/"4.0" (len == 3). Return SSO "3.0".
+        .sig_replace(
+            'e0 27 40 b9 e8 23 00 91 bc 7b 00 94',
+            '1f 20 03 d5 1f 20 03 d5 1f 20 03 d5',
+        )
+        .sig_replace(
+            'e8 0f 40 f9 e0 83 c0 3c f3 03 1f 2a a8 0a 00 f9 a0 02 80 3d',
+            'c8 60 86 52 c8 05 a6 72 f3 03 1f 2a a8 7e 00 a9 bf 0a 00 f9',
+        ),
     'vendor/lib64/libqcodec2_core.so': blob_fixup()
         .replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V7-ndk.so'),
     'vendor/lib64/libwfdmmsrc_proprietary.so': blob_fixup()
