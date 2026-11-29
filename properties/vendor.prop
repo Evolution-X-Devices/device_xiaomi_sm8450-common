@@ -209,6 +209,7 @@ telephony.lteOnCdmaDevice=1
 persist.vendor.rcs.singlereg.feature=1
 
 # Sensors
+persist.vendor.debug.collision.disable=true
 ro.vendor.sensors.xiaomi.double_tap=true
 ro.vendor.sensors.xiaomi.single_tap=true
 
