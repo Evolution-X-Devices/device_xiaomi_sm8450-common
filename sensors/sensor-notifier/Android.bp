@@ -37,6 +37,10 @@ cc_binary {
             "libnativewindow",
             "vendor.qti.hardware.display.config-V7-ndk",
         ],
+        "//device/xiaomi/marble:libsensor-notifier-ext-light": [
+            "libnativewindow",
+            "vendor.qti.hardware.display.config-V7-ndk",
+        ],
         default: [],
     }),
 
