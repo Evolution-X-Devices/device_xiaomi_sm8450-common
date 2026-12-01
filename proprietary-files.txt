@@ -889,34 +889,34 @@ vendor/etc/seccomp_policy/vendor.qti.hardware.dsp.policy|cacb134fab84cb55f607fcf
 vendor/etc/vintf/manifest/vendor.qti.hardware.dsp-service.xml|c02c767856a1e8ef25441f3e0243487ac3829367
 vendor/lib64/vendor.qti.hardware.dsp-V1-ndk.so|cdf78fd543aa541925a3a4232221bbe1ae0bcb74
 
-# Graphics (Adreno) - from PDX257 ELBE-1.1.0-REL-260522-1202
-vendor/lib64/egl/eglSubDriverAndroid.so|3b70b92cf828480775101dfc993d08bd018d8412
-vendor/lib64/egl/libEGL_adreno.so;SYMLINK=vendor/lib64/libEGL_adreno.so|a44655e15e899863e86cb780f9be19d578ee5dd7
+# Graphics (Adreno) - from PDX268 ELBE2-1.1.0-REL-260915-1703
+vendor/lib64/egl/eglSubDriverAndroid.so|3259cef7915c9ca5cb3ae8ee394aef342da52ebd
+vendor/lib64/egl/libEGL_adreno.so;SYMLINK=vendor/lib64/libEGL_adreno.so|4b455fe4aac4744015efb7bdd5b7b57665d44060
 vendor/lib64/egl/libGLESv1_CM_adreno.so|b90dccd16cba0ea30386e7320d5a3614a4da01e7
-vendor/lib64/egl/libGLESv2_adreno.so;SYMLINK=vendor/lib64/libGLESv2_adreno.so|b2b5ad05df0d13f9021f26a8563a98ea70d231d1
-vendor/lib64/egl/libVkLayer_ADRENO_qprofiler.so|b3110b3112aab3e19c80d911c582549b8e2bca94
+vendor/lib64/egl/libGLESv2_adreno.so;SYMLINK=vendor/lib64/libGLESv2_adreno.so|b2228ba8e38fff3c1672169d73e68a001bc9ed4c
+vendor/lib64/egl/libVkLayer_ADRENO_qprofiler.so|f71a55f967d2058b02eaf816a5e1f977f1b0ade8
 vendor/lib64/egl/libq3dtools_adreno.so;SYMLINK=vendor/lib64/libq3dtools_adreno.so|30dff441ef818843588260a973793198b656859c
-vendor/lib64/egl/libq3dtools_esx.so|42c29c61550c0a8457a792ac302a0b856ab86fe3
-vendor/lib64/libCB.so|422cfcff3da2aad8ae8489a8e096232e9fe1246d
+vendor/lib64/egl/libq3dtools_esx.so|cd4f1614ca84f69d18b47b0e6700d144817649c3
+vendor/lib64/libCB.so|9e517d1c738139781b75c3e815737a054f54d508
 vendor/lib64/libOpenCL.so|8dfb387e215706c692884bbcd5e1b14cc83e4b5f
 vendor/lib64/libOpenCL_adreno.so|05d6e9bc0b4b52f20af05752e4bb7a6b64410563
-vendor/lib64/libadreno_app_profiles.so|9765f1262a5d59438861af88b7355d540873530b
-vendor/lib64/libadreno_compiler_cl.so|73c2e5265e20dcdbb6dd133de38929af4d40b680
-vendor/lib64/libadreno_utils.so|ef22929775749f945982dabf374cc143a468de90
-vendor/lib64/libgpudataproducer.so|615212b2bfaf035655a2d97ae6d3358d9353eac8
-vendor/lib64/libgsl.so|90d1ed8d0a461c1458bf5f068d018ff2fe2ca164
-vendor/lib64/libkcl.so|66004abc7e025348d080301694d2d5821028f0ed
-vendor/lib64/libkernelmanager.so|1b084e58741569f2ec7cb76bd58d0248ad4aa225
-vendor/lib64/libllvm-glnext.so|419527802ac78bb058a10a76022c2e9508562b2c
-vendor/lib64/libllvm-qcom.so|76ce4cf0044d782150a6838f39806a734c27b75f
-vendor/lib64/libllvm-qgl.so|a4a57682c1463b2ee1c296b20f9938ebc83360fe
+vendor/lib64/libadreno_app_profiles.so|d1935170aa8d3b734df994ae5f933722f239f8d0
+vendor/lib64/libadreno_compiler_cl.so|b3e4011d60a78c4078a16a2e064c59064ebb4d94
+vendor/lib64/libadreno_utils.so|9347f1174b1963ccfe21d8c679c52e7b462eca7f
+vendor/lib64/libgpudataproducer.so|003f5ad15ec3e1ad015d181b2f12736878c65507
+vendor/lib64/libgsl.so|a6fc5f72156560c0f0638ad7b06404eff671f306
+vendor/lib64/libkcl.so|9528877155984e14128e9daf58a0515307a3eba0
+vendor/lib64/libkernelmanager.so|a9825b038720adef27d6072a89e5c8424dcec499
+vendor/lib64/libllvm-glnext.so|45d6b85606f56d59d3320748409f98fd1d324a08
+vendor/lib64/libllvm-qcom.so|69b8dbdca25440a1ad371befc9458535a5c85d52
+vendor/lib64/libllvm-qgl.so|5ed354f006321f5199f24fbd2e821a9a3a2e45b4
 
 # Graphics (Adreno firmware) - from linux-firmware 20261019
 vendor/firmware/a730_sqe.fw|920d6db39c8852be3a898d782b58378a39629ec6
 vendor/firmware/gmu_gen70000.bin|1ac8d9dd3d405f84c915a4562ff72d244e10bcbd
 
-# Graphics (Vulkan) - from PDX257 ELBE-1.1.0-REL-260522-1202
-vendor/lib64/hw/vulkan.adreno.so|45a1ca85d825f2ca559b4dfdf068f2125459d199|88f221bd7698972c2e4edcd2b85f5a0f1a675537
+# Graphics (Vulkan) - from PDX268 ELBE2-1.1.0-REL-260915-1703
+vendor/lib64/hw/vulkan.adreno.so|977aa3028dbbb67f2c15ccb5574e6ed11559df9c|a7d263b6d4d298bbf3fefc54b1153596a79f8462
 
 # Media - from PDX257 ELBE-1.1.0-REL-260522-1202
 system_ext/lib64/libmmosal.so|d084d8dd2c1727f3c528949ac8cdc4520b39f437

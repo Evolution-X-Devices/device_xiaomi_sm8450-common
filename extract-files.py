@@ -185,7 +185,7 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
     'vendor/lib64/hw/vulkan.adreno.so': blob_fixup()
         # Disable Concurrent Binning on Adreno 730/725 (chipid 0x006002da) so
-        # PDX257's V@0800.70 uses its native non-CB path instead of emitting BV
+        # PDX268's V@0800.79 uses its native non-CB path instead of emitting BV
         # CP_WAIT_TIMESTAMP packets (which deadlock A730 SQE on preemption) or
         # dropping BV synchronization via CP_NOP (which causes Vulkan flicker).
         .sig_replace(
