@@ -134,6 +134,10 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace(
             r'(\s*)<Include href="media_codecs_c2_audio.xml" />',
             r'\1<Include href="media_codecs_dolby_audio.xml" />\1<Include href="media_codecs_dolby_vision.xml" />\1<Include href="media_codecs_c2_audio.xml" />',
+        )
+        .regex_replace(
+            r'(<MediaCodec name="c2\.qti\.(avc|hevc)\.encoder")',
+            r'\1 rank="9999"',
         ),
     (
         'vendor/etc/media_cape/video_system_specs.json',
