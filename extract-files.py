@@ -163,13 +163,13 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
     'vendor/lib64/hw/vulkan.adreno.so': blob_fixup()
-        .binary_regex_replace( # BV CP_WAIT_TIMESTAMP onchip 1 -> CP_NOP
-              b'\x03\x80\x94\x70\x12\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00',
-              b'\x03\x80\x10\x70\x12\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00',
-        )
-        .binary_regex_replace( # BV CP_WAIT_TIMESTAMP onchip 3 -> CP_NOP
-              b'\x03\x80\x94\x70\x12\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00',
-              b'\x03\x80\x10\x70\x12\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00',
+        # Disable Concurrent Binning on Adreno 730/725 (chipid 0x006002da) so
+        # PDX257's V@0800.70 uses its native non-CB path instead of emitting BV
+        # CP_WAIT_TIMESTAMP packets (which deadlock A730 SQE on preemption) or
+        # dropping BV synchronization via CP_NOP (which causes Vulkan flicker).
+        .sig_replace(
+            '50 5b 80 52 10 0c a0 72 5f 01 10 6b a0 01 00 54 26 00 80 52 7f ca 20 b9',
+            '50 5b 80 52 10 0c a0 72 5f 01 10 6b 1f 20 03 d5 26 00 80 52 7f ca 20 b9',
         ),
     'vendor/lib64/libcamximageformatutils.so': blob_fixup()
         .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so'),
