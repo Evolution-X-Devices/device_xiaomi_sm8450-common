@@ -77,7 +77,7 @@ blob_fixups: blob_fixups_user_type = {
         ),
     'vendor/etc/perf/targetsysnodesconfigs.xml': blob_fixup()
         .regex_replace(
-            r'(\s*<SysNode Idx="0x8" Node="/sys/kernel/msm_performance/parameters/evnt_gplaf_pid" />)',
+            r'(\s*<SysNode Idx="0x8" Node="/sys/kernel/msm_performance/parameters/evnt_gplaf_pid" />)(?!\n\s*<SysNode Idx="0xB")',
             r'\1\n'
             r'        <SysNode Idx="0xB" Node="/sys/kernel/msm_performance/notify/aggr_big_nr" />\n'
             r'        <SysNode Idx="0xC" Node="/sys/kernel/msm_performance/notify/aggr_top_load" />\n'
@@ -135,7 +135,7 @@ blob_fixups: blob_fixups_user_type = {
        'vendor/etc/media_codecs_taro.xml',
        'vendor/etc/media_codecs_ukee.xml',
     ): blob_fixup()
-        .regex_replace('.+media_codecs_(google_audio|google_c2|google_telephony|vendor_audio).+\n', '')
+        .regex_replace('.+media_codecs_(google_audio|google_c2|google_telephony|vendor_audio|dolby_audio|dolby_vision).+\n', '')
         .regex_replace(
             r'(\s*)<Include href="media_codecs_c2_audio.xml" />',
             r'\1<Include href="media_codecs_dolby_audio.xml" />\1<Include href="media_codecs_dolby_vision.xml" />\1<Include href="media_codecs_c2_audio.xml" />',
