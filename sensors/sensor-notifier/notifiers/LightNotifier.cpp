@@ -93,7 +93,9 @@ void LightNotifier::notify() {
 
     while (mActive) {
         for (size_t i = 0; i < pollfds.size(); i++) {
-            if (!(pollfds[i].revents & (POLLERR | POLLPRI))) {
+            short revents = pollfds[i].revents;
+            pollfds[i].revents = 0;
+            if (!(revents & (POLLERR | POLLPRI))) {
                 continue;
             }
 
@@ -115,8 +117,11 @@ void LightNotifier::notify() {
         }
 
         int rc = poll(pollfds.data(), pollfds.size(), 500);
-        if (rc < 0) {
-            PLOG(ERROR) << "failed to poll display nodes";
+        if (rc <= 0) {
+            if (rc < 0 && errno != EINTR) {
+                PLOG(ERROR) << "failed to poll display nodes";
+            }
+            continue;
         }
     }
 }
