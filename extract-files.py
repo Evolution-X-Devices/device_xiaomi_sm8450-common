@@ -112,6 +112,11 @@ blob_fixups: blob_fixups_user_type = {
         ),
     'vendor/bin/netmgrd': blob_fixup()
         .add_needed('libnetmgrportutils_shim.so'),
+    'vendor/bin/init.qti.media.sh': blob_fixup()
+        .regex_replace(
+            r'(\s*)if \[ \$build_codename -le "13" \]; then\n\s*(setprop vendor\.netflix\.bsp_rev "Q(?:7450-35705-1|8450-34634-1)")\n\s*fi',
+            r'\1\2',
+        ),
     'vendor/bin/qcc-trd': blob_fixup()
         .replace_needed(
             'libgrpc++_unsecure.so', 'libgrpc++_unsecure_prebuilt.so'
