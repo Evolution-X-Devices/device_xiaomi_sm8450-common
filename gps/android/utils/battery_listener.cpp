@@ -36,6 +36,7 @@
 #include <android/hardware/health/2.1/IHealth.h>
 #include <android/hardware/health/2.1/IHealthInfoCallback.h>
 #include <hidl/HidlTransportSupport.h>
+#include <mutex>
 #include <thread>
 #include <log_util.h>
 
