@@ -99,9 +99,9 @@ on early-boot
     start vendor.sensors
     verity_update_state
     # Wait for the FastRPC devices before dependent services
-    wait /dev/fastrpc-adsp 2
+    wait /dev/fastrpc-adsp-secure 2
     wait /dev/fastrpc-cdsp 2
-    wait /dev/fastrpc-sdsp 2
+    wait /dev/fastrpc-sdsp-secure 2
 
 on boot
     write /dev/cpuset/audio-app/cpus 1-2
