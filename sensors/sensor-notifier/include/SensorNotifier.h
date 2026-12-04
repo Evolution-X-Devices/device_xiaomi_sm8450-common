@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <android-base/unique_fd.h>
 #include <android/frameworks/sensorservice/1.0/ISensorManager.h>
 #include <atomic>
 #include <thread>
@@ -27,6 +28,7 @@ class SensorNotifier {
   protected:
     Result initializeSensorQueue(std::string typeAsString, bool wakeup, sp<IEventQueueCallback>);
     virtual void notify() = 0;
+    int stopFd() const { return mStopFd.get(); }
 
     sp<IEventQueue> mQueue;
     int32_t mSensorHandle = -1;
@@ -34,5 +36,6 @@ class SensorNotifier {
 
   private:
     sp<ISensorManager> mManager;
+    android::base::unique_fd mStopFd;
     std::thread mThread;
 };
