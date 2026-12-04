@@ -206,7 +206,24 @@ blob_fixups: blob_fixups_user_type = {
             'c8 60 86 52 c8 05 a6 72 f3 03 1f 2a a8 7e 00 a9 bf 0a 00 f9',
         ),
     'vendor/lib64/libqcodec2_core.so': blob_fixup()
-        .replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V7-ndk.so'),
+        .replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V7-ndk.so')
+        # QC2Component::prepareInputPack() fallback color aspects for unspecified VTxr
+        # inputs default to BT.601 and only check linear RGBA_8888 (1) for RANGE_LIMITED,
+        # missing RGBA8888_UBWC (0xc2000000) which falls into RANGE_FULL (1) while MP4
+        # colr declares BT.709 LIMITED. Default unspecified SDR VTxr inputs to BT.709 and
+        # use signed <= 1 so both RGBA_8888 and RGBA8888_UBWC select RANGE_LIMITED (2).
+        .sig_replace(
+            'e8 26 40 b9 fb 03 14 2a 1f fd 03 71 40 00 00 54 68 00 00 35 68 00 80 52 e8 26 00 b9',
+            'e8 26 40 b9 fb 03 14 2a 1f fd 03 71 40 00 00 54 68 00 00 35 28 00 80 52 e8 26 00 b9',
+        )
+        .sig_replace(
+            'e8 2e 40 b9 1f fd 03 71 40 00 00 54 68 00 00 35 68 00 80 52 e8 2e 00 b9',
+            'e8 2e 40 b9 1f fd 03 71 40 00 00 54 68 00 00 35 28 00 80 52 e8 2e 00 b9',
+        )
+        .sig_replace(
+            'e0 43 40 f9 5c 52 00 94 28 00 80 52 1f 04 00 71 08 15 88 1a 08 03 00 b9',
+            'e0 43 40 f9 5c 52 00 94 28 00 80 52 1f 04 00 71 08 c5 88 1a 08 03 00 b9',
+        ),
     'vendor/lib64/libwfdmmsrc_proprietary.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V2-ndk.so', 'android.media.audio.common.types-V3-ndk.so'),
     'vendor/lib64/libssc.so': blob_fixup()
