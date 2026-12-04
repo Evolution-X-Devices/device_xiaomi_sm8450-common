@@ -68,6 +68,18 @@ blob_fixups: blob_fixups_user_type = {
         ),
     'vendor/etc/perf/perfboostsconfig.xml': blob_fixup()
         .regex_replace(
+            r'(Id="0x00001081" Type="1" Enable="true" Timeout="2000" Target="taro,cape,ukee"\n\s+Resources="[^"]*?0x4281C000, 2000, 0x5FC00000, 0)"',
+            r'\1, 0x4280C000, 364"',
+        )
+        .regex_replace(
+            r'(Id="0x00001082" Type="1" Enable="true" Timeout="400" Target="taro,cape,ukee"\n\s+Resources="[^"]*?0x4281C000, 2000, 0x5FC00000, 0)"',
+            r'\1, 0x4280C000, 364"',
+        )
+        .regex_replace(
+            r'(Id="0x00001082" Type="2" Enable="true" Timeout="400" Target="taro,cape,ukee"\n\s+Resources="[^"]*?0x40C48000,0x1)"',
+            r'\1, 0x4280C000, 364"',
+        )
+        .regex_replace(
             r'(Id="0x00001080" Type="2" Enable="true" )Target="cape"( Fps="(?:60|90|120|144)")',
             r'\1Target="taro,cape,ukee"\2',
         )
