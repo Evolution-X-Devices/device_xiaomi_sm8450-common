@@ -58,15 +58,24 @@ int32_t getTorchStrengthLevelExt() {
     // We write same value in the both LEDs,
     // so get from one.
     auto node = kTorchLedPath + "/" + TORCH_BRIGHTNESS;
-    return get(node, 0);
+    int32_t level = get(node, 0);
+    if (level <= 0) {
+        return getTorchDefaultStrengthLevelExt();
+    }
+    return level;
 }
 
 void setTorchStrengthLevelExt(int32_t torchStrength, bool enabled) {
-    set(TOGGLE_SWITCH, 0);
+    // Turning off is left to the camera HAL, which cameraservice calls first.
+    // Never touch the torch LEDs when disabled: it re-arms them in leds-qti-flash
+    // and causes subsequent camera flash pulses to be skipped.
+    if (!enabled) {
+        return;
+    }
+
     auto node = kTorchLedPath + "/" + TORCH_BRIGHTNESS;
     set(node, torchStrength);
-    if (enabled)
-        set(TOGGLE_SWITCH, 255);
+    set(TOGGLE_SWITCH, 255);
 }
 
 void setTorchModeExt(bool enabled) {
