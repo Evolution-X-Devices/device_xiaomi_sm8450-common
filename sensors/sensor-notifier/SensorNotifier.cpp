@@ -9,11 +9,14 @@
 #include "SensorNotifier.h"
 
 #include <android-base/logging.h>
+#include <sys/eventfd.h>
+#include <unistd.h>
 
 using android::hardware::sensors::V1_0::SensorFlagBits;
 using android::hardware::sensors::V1_0::SensorInfo;
 
-SensorNotifier::SensorNotifier(sp<ISensorManager> manager) : mManager(manager) {}
+SensorNotifier::SensorNotifier(sp<ISensorManager> manager)
+    : mManager(manager), mStopFd(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)) {}
 
 SensorNotifier::~SensorNotifier() {
     if (mQueue != nullptr) {
@@ -75,15 +78,25 @@ Result SensorNotifier::initializeSensorQueue(std::string typeAsString, bool wake
 }
 
 void SensorNotifier::activate() {
-    if (mActive) {
+    if (mActive.exchange(true)) {
         return;
     }
-    mActive = true;
+    if (mStopFd.get() >= 0) {
+        uint64_t val = 0;
+        (void)read(mStopFd.get(), &val, sizeof(val));
+    }
+    if (mThread.joinable()) {
+        mThread.join();
+    }
     mThread = std::thread(&SensorNotifier::notify, this);
 }
 
 void SensorNotifier::deactivate() {
     mActive = false;
+    if (mStopFd.get() >= 0) {
+        uint64_t one = 1;
+        (void)write(mStopFd.get(), &one, sizeof(one));
+    }
     if (mThread.joinable()) {
         mThread.join();
     }
