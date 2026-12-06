@@ -35,6 +35,9 @@ typedef void* (*generic_fn)(void*, void*, void*, void*, void*, void*, void*, voi
     X(__cxa_begin_catch)                        \
     X(__cxa_end_catch)                          \
     X(__cxa_bad_cast)                           \
+    X(__cxa_call_unexpected)                    \
+    X(__cxa_demangle)                           \
+    X(__cxa_get_exception_ptr)                  \
     X(_ZSt17current_exceptionv)                 \
     X(_ZSt17rethrow_exceptionSt13exception_ptr) \
     X(_ZSt18uncaught_exceptionv)                \
