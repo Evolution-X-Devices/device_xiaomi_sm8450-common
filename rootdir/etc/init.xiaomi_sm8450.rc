@@ -111,6 +111,13 @@ on property:persist.sys.xtra-daemon.enabled=*
 on property:persist.sys.aux_camera_control=*
     setprop vendor.camera.aux.packageexcludelist ${persist.sys.aux_camera_control}
 
+service batterysecret /vendor/bin/batterysecret
+    class last_start
+    user root
+    group system system usb wakelock
+    disabled
+    override
+
 service vendor.nv_mac /vendor/bin/nv_mac
     class late_start
     user system
