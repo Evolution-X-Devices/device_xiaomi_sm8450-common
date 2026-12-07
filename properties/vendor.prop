@@ -99,8 +99,8 @@ vendor.display.enable_dpps_dynamic_fps=1
 vendor.display.enable_early_wakeup=1
 vendor.display.enable_hdr10_gpu_target=1
 vendor.display.enable_optimize_refresh=0
-vendor.display.enable_rc_support=1
-vendor.display.enable_rounded_corner=1
+vendor.display.enable_rc_support=0
+vendor.display.enable_rounded_corner=0
 vendor.display.use_smooth_motion=1
 vendor.display.vds_allow_hwc=1
 
