@@ -155,8 +155,6 @@ on boot
     # Battery charger controls
     chown system system /sys/class/qcom-battery/charge_thermal_limit
     chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
-    chown system system /sys/class/qcom-battery/charging_enabled
-    chmod 0660 /sys/class/qcom-battery/charging_enabled
     chown system system /sys/class/qcom-battery/input_suspend
     chmod 0660 /sys/class/qcom-battery/input_suspend
     chown system system /sys/class/qcom-battery/reverse_chg_mode
