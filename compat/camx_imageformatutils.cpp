@@ -46,6 +46,12 @@ GetFormatFn realGetFormat() {
 extern "C" int shimGetFormat(XiaomiGrallocProperties&, std::uint32_t&)
         __asm__("_ZN4CamX16ImageFormatUtils9GetFormatERNS_17GrallocPropertiesERNS_6FormatE");
 
+// The import in zeus's camera.qcom.so is renamed to GetXiaomi, so provide that name too.
+extern "C" int getXiaomiFormat(XiaomiGrallocProperties&, std::uint32_t&)
+        __asm__("_ZN4CamX16ImageFormatUtils9GetXiaomiERNS_17GrallocPropertiesERNS_6FormatE")
+        __attribute__((alias(
+                "_ZN4CamX16ImageFormatUtils9GetFormatERNS_17GrallocPropertiesERNS_6FormatE")));
+
 int shimGetFormat(XiaomiGrallocProperties& properties, std::uint32_t& format) {
     const auto real = realGetFormat();
     if (!real) {
