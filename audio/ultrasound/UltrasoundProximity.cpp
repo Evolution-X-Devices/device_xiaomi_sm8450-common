@@ -348,6 +348,13 @@ static void* DelayStopThreadLoop(void* param) {
     usleep(delay_ms * 1000);
 
     pthread_mutex_lock(&lock);
+    // A disable without a running stream (failed start, repeated disable)
+    // must not push the count below zero: a negative count lets the next
+    // enable open a second stream over the first one.
+    if (upd_instance_count <= 0) {
+        upd_instance_count = 0;
+        goto unlock;
+    }
     if (upd_instance_count > 1) goto exit;
 
     if (pal_stream) {
@@ -366,6 +373,7 @@ static void* DelayStopThreadLoop(void* param) {
 exit:
     upd_instance_count--;
 
+unlock:
     pthread_mutex_unlock(&lock);
     pthread_exit(nullptr);
 
