@@ -26,4 +26,6 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
             method="registerIModuleBluetoothSWQti" mandatory="false" />
     <library name="btaudio" libraryName="android.hardware.bluetooth.audio-impl.so"
             method="createIBluetoothAudioProviderFactory" mandatory="false" />
+    <library name="ultrasoundproximity" libraryName="libultrasoundproximity.xiaomi.so"
+            method="registerService" mandatory="false" />
 </libraries>
