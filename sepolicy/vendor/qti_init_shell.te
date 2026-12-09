@@ -1,2 +1,4 @@
 allow vendor_qti_init_shell proc:dir r_dir_perms;
 allow vendor_qti_init_shell proc:file rw_file_perms;
+allow vendor_qti_init_shell proc_walt:dir r_dir_perms;
+allow vendor_qti_init_shell proc_walt:file rw_file_perms;
