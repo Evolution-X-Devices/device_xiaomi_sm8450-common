@@ -876,7 +876,23 @@
       "UclampMin_Low": 2,
       "ReportingRateLimitNs": 166666660,
       "TargetTimeFactor": 1.4,
-      "StaleTimeFactor": 10.0
+      "StaleTimeFactor": 10.0,
+      "HeuristicBoost_On": true,
+      "HBoostModerateJankThreshold": 2,
+      "HBoostOffMaxAvgDurRatio": 4.0,
+      "HBoostSevereJankPidPu": 0.5,
+      "HBoostSevereJankThreshold": 8,
+      "HBoostUclampMinCeilingRange": [
+        480,
+        722
+      ],
+      "HBoostUclampMinFloorRange": [
+        230,
+        410
+      ],
+      "JankCheckTimeFactor": 1.2,
+      "LowFrameRateThreshold": 25,
+      "MaxRecordsNum": 300
     }
   ]
 }
