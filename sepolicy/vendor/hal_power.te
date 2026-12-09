@@ -1,2 +1,10 @@
 # Allow power HAL to set CPU DMA latency hints (Android 17)
 allow hal_power_default vendor_latency_device:chr_file { open write };
+
+# Allow power HAL to drive GPU devfreq and kgsl tunables from powerhint.json
+allow hal_power_default vendor_sysfs_kgsl:dir r_dir_perms;
+allow hal_power_default vendor_sysfs_kgsl:{ file lnk_file } rw_file_perms;
+
+# Allow power HAL to set WALT sysctls (sched_boost) from powerhint.json
+allow hal_power_default proc_walt:dir r_dir_perms;
+allow hal_power_default proc_walt:file rw_file_perms;
