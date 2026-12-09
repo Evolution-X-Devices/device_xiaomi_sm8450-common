@@ -37,6 +37,7 @@ msm_dma_iommu_mapping.ko
 msm_geni_serial.ko
 msm_qmp.ko
 nvmem_qcom-spmi-sdam.ko
+panel_event_notifier.ko
 phy-generic.ko
 phy-qcom-ufs-qmp-v4-cape.ko
 phy-qcom-ufs-qmp-v4-waipio.ko
