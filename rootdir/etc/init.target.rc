@@ -152,6 +152,20 @@ on boot
     chown system system /sys/class/power_supply/battery/temp
     chmod 0660 /sys/class/power_supply/battery/temp
 
+    # Battery charger controls
+    chown system system /sys/class/qcom-battery/charge_thermal_limit
+    chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
+    chown system system /sys/class/qcom-battery/charging_enabled
+    chmod 0660 /sys/class/qcom-battery/charging_enabled
+    chown system system /sys/class/qcom-battery/input_suspend
+    chmod 0660 /sys/class/qcom-battery/input_suspend
+    chown system system /sys/class/qcom-battery/reverse_chg_mode
+    chmod 0644 /sys/class/qcom-battery/reverse_chg_mode
+    chown system system /sys/class/qcom-battery/sport_mode
+    chmod 0664 /sys/class/qcom-battery/sport_mode
+    chown system system /sys/class/qcom-battery/pd_verifed
+    chmod 0664 /sys/class/qcom-battery/pd_verifed
+
     # GPU paths
     chown system system /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
     chmod 0660 /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
