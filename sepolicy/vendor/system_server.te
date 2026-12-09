@@ -1,2 +1,6 @@
 # Allow system_server to write uid allowlist policy on securityfs (Android 17)
 allow system_server securityfs:file write;
+
+# Allow system_server to read the OEM fast charging status node
+allow system_server vendor_sysfs_battery_supply:dir search;
+allow system_server vendor_sysfs_battery_supply:file r_file_perms;
