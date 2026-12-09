@@ -164,6 +164,22 @@ on boot
     chown system system /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
     chmod 0660 /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
 
+on property:service.bootanim.exit=1
+    # Battery charger controls (created asynchronously after ADSP pmic_glink probe).
+    # The framework restores its charging settings before sys.boot_completed is set.
+    chown system system /sys/class/qcom-battery/charge_thermal_limit
+    chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
+    chown system system /sys/class/qcom-battery/charging_enabled
+    chmod 0660 /sys/class/qcom-battery/charging_enabled
+    chown system system /sys/class/qcom-battery/input_suspend
+    chmod 0660 /sys/class/qcom-battery/input_suspend
+    chown system system /sys/class/qcom-battery/reverse_chg_mode
+    chmod 0644 /sys/class/qcom-battery/reverse_chg_mode
+    chown system system /sys/class/qcom-battery/sport_mode
+    chmod 0664 /sys/class/qcom-battery/sport_mode
+    chown system system /sys/class/qcom-battery/pd_verifed
+    chmod 0664 /sys/class/qcom-battery/pd_verifed
+
 on property:vendor.display.lcd_density=560
    setprop dalvik.vm.heapgrowthlimit 256m
 
