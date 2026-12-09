@@ -190,15 +190,6 @@ PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey \
     duck_rkp
 
-# Face unlock
-TARGET_PROVIDES_FACE_UNLOCK_HAL := true
-
-PRODUCT_PACKAGES += \
-    android.hardware.biometrics.face-service.xiaomi
-
-PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml
-
 # Esim
 PRODUCT_PACKAGES += \
     XiaomiEsimSwitcher
