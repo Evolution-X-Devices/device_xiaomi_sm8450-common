@@ -146,7 +146,7 @@ on boot
 
     # FPS measurements
     chown system graphics /sys/class/drm/sde-crtc-0/measured_fps
-    chmod 0660 /sys/class/drm/sde-crtc-0/measured_fps
+    chmod 0664 /sys/class/drm/sde-crtc-0/measured_fps
 
     # Battery temperature
     chown system system /sys/class/power_supply/battery/temp
