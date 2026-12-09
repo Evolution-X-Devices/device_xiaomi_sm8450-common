@@ -88,6 +88,12 @@ echo 5000000 5000000 5000000 5000000 5000000 5000000 5000000 2000000 > /proc/sys
 echo 255 > /proc/sys/walt/sched_util_busy_hysteresis_enable_cpus
 echo 15 15 15 15 15 15 15 15 > /proc/sys/walt/sched_util_busy_hyst_cpu_util
 
+# Match the QTI perf HAL steady state at 120 Hz (VENDOR_HINT_FPS_UPDATE)
+echo 2 > /proc/sys/walt/sched_ravg_window_nr_ticks
+echo 15 > /proc/sys/walt/sched_busy_hysteresis_enable_cpus
+echo 3000000 > /proc/sys/walt/sched_busy_hyst_ns
+echo 119 > /proc/sys/walt/walt_rtg_cfs_boost_prio
+
 # set the threshold for low latency task boost feature which prioritize
 # binder activity tasks
 echo 325 > /proc/sys/walt/walt_low_latency_task_threshold
