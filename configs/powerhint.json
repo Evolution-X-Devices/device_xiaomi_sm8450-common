@@ -371,6 +371,33 @@
         "-1"
       ],
       "DefaultIndex": 1
+    },
+    {
+      "Name": "CPULittleClusterDownRateLimit",
+      "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us",
+      "Values": [
+        "0",
+        "500"
+      ],
+      "DefaultIndex": 0
+    },
+    {
+      "Name": "CPUBigClusterDownRateLimit",
+      "Path": "/sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us",
+      "Values": [
+        "0",
+        "3000"
+      ],
+      "DefaultIndex": 0
+    },
+    {
+      "Name": "CPUBigPlusClusterDownRateLimit",
+      "Path": "/sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us",
+      "Values": [
+        "0",
+        "3000"
+      ],
+      "DefaultIndex": 0
     }
   ],
   "Actions": [
@@ -853,6 +880,30 @@
       "Node": "L3MinFreq",
       "Duration": 2000,
       "Value": "1651200"
+    },
+    {
+      "PowerHint": "GAME",
+      "Node": "CPULittleClusterDownRateLimit",
+      "Duration": 0,
+      "Value": "500"
+    },
+    {
+      "PowerHint": "GAME",
+      "Node": "CPUBigClusterDownRateLimit",
+      "Duration": 0,
+      "Value": "3000"
+    },
+    {
+      "PowerHint": "GAME",
+      "Node": "CPUBigPlusClusterDownRateLimit",
+      "Duration": 0,
+      "Value": "3000"
+    },
+    {
+      "PowerHint": "GAME",
+      "Node": "CPUBigPlusClusterMinFreq",
+      "Duration": 0,
+      "Value": "1401600"
     }
   ],
   "AdpfConfig": [
