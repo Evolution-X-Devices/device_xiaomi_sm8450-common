@@ -13,10 +13,11 @@ object PerfMonHardwareMonitors {
 
     private const val CPU_STAT_PATH = "/proc/stat"
     private const val MEMINFO_PATH = "/proc/meminfo"
-    private const val CPU_TEMP_PATH = "/sys/class/thermal/thermal_zone0/temp"
+    private const val THERMAL_PATH = "/sys/class/thermal"
+    private const val CPU_TEMP_FALLBACK_PATH = "/sys/class/thermal/thermal_zone0/temp"
     private const val GPU_USAGE_PATH = "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage"
     private const val GPU_CLOCK_PATH = "/sys/class/kgsl/kgsl-3d0/gpuclk"
-    private const val GPU_TEMP_PATH = "/sys/class/kgsl/kgsl-3d0/temp"
+    private const val GPU_TEMP_FALLBACK_PATH = "/sys/class/kgsl/kgsl-3d0/temp"
     private const val FPS_PATH = "/sys/class/drm/sde-crtc-0/measured_fps"
 
     private val cachedReaders = HashMap<String, RandomAccessFile>(16)
@@ -31,6 +32,15 @@ object PerfMonHardwareMonitors {
             ?.sortedBy { it.name.substring(3).toInt() }
             ?.map { "${it.absolutePath}/cpufreq/scaling_cur_freq" }
             ?: emptyList()
+    }
+
+    // thermal_zone0 is aoss-0 on waipio/ukee, so use the hottest CPU/GPU tsens zone instead
+    private val cpuTempPaths: List<String> by lazy {
+        thermalZoneTempPaths("cpu-", "cpuss-").ifEmpty { listOf(CPU_TEMP_FALLBACK_PATH) }
+    }
+
+    private val gpuTempPaths: List<String> by lazy {
+        thermalZoneTempPaths("gpuss-").ifEmpty { listOf(GPU_TEMP_FALLBACK_PATH) }
     }
 
     private var prevIdle = -1L
@@ -88,15 +98,7 @@ object PerfMonHardwareMonitors {
         }
     }
 
-    fun readCpuTemp(): String {
-        val raw = readNodeString(CPU_TEMP_PATH).toFloatOrNull() ?: return "N/A"
-
-        return if (raw > 1000f) {
-            "%.1f°C".format(raw / 1000f)
-        } else {
-            "${raw.toInt()}°C"
-        }
-    }
+    fun readCpuTemp(): String = readMaxTemp(cpuTempPaths)
 
     fun readCpuFrequencies(): List<String> {
         val result = ArrayList<String>(cpuFreqPaths.size)
@@ -122,15 +124,7 @@ object PerfMonHardwareMonitors {
         }.getOrDefault("N/A")
     }
 
-    fun readGpuTemp(): String {
-        val raw = readNodeString(GPU_TEMP_PATH).toFloatOrNull() ?: return "N/A"
-
-        return if (raw > 1000f) {
-            "%.1f°C".format(raw / 1000f)
-        } else {
-            "${raw.toInt()}°C"
-        }
-    }
+    fun readGpuTemp(): String = readMaxTemp(gpuTempPaths)
 
     fun readRamUsage(): String {
         return try {
@@ -164,6 +158,28 @@ object PerfMonHardwareMonitors {
             "N/A"
         } catch (_: Exception) {
             "N/A"
+        }
+    }
+
+    private fun thermalZoneTempPaths(vararg prefixes: String): List<String> {
+        return File(THERMAL_PATH)
+            .listFiles { _, name -> name.startsWith("thermal_zone") }
+            ?.filter { zone ->
+                val type = runCatching { File(zone, "type").readText().trim() }.getOrDefault("")
+                prefixes.any { type.startsWith(it) }
+            }
+            ?.map { "${it.absolutePath}/temp" }
+            ?: emptyList()
+    }
+
+    private fun readMaxTemp(paths: List<String>): String {
+        val raw = paths.mapNotNull { readNodeString(it).toFloatOrNull() }.maxOrNull()
+            ?: return "N/A"
+
+        return if (raw > 1000f) {
+            "%.1f°C".format(raw / 1000f)
+        } else {
+            "${raw.toInt()}°C"
         }
     }
 
