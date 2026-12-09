@@ -13,5 +13,5 @@ allow hal_power_default proc_walt:file rw_file_perms;
 typeattribute hal_power_default mlstrustedsubject;
 allow hal_power_default self:capability sys_nice;
 allow hal_power_default appdomain:process { getsched setsched };
-allow hal_power_default { surfaceflinger system_server hal_graphics_composer_default }:process setsched;
+allow hal_power_default { surfaceflinger system_server hal_graphics_composer_default }:process { getsched setsched };
 allow hal_power_default proc_stat:file r_file_perms;
