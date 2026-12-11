@@ -152,7 +152,20 @@ on boot
     chown system system /sys/class/power_supply/battery/temp
     chmod 0660 /sys/class/power_supply/battery/temp
 
-    # Battery charger controls
+    # GPU paths
+    chown system system /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
+    chmod 0660 /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
+    chown system system /sys/class/kgsl/kgsl-3d0/gpuclk
+    chmod 0660 /sys/class/kgsl/kgsl-3d0/gpuclk
+    chown system system /sys/class/kgsl/kgsl-3d0/temp
+    chmod 0660 /sys/class/kgsl/kgsl-3d0/temp
+
+    # RAM frequency
+    chown system system /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
+    chmod 0660 /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
+
+on property:sys.boot_completed=1
+    # Battery charger controls (created asynchronously after ADSP pmic_glink probe)
     chown system system /sys/class/qcom-battery/charge_thermal_limit
     chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
     chown system system /sys/class/qcom-battery/charging_enabled
@@ -165,18 +178,6 @@ on boot
     chmod 0664 /sys/class/qcom-battery/sport_mode
     chown system system /sys/class/qcom-battery/pd_verifed
     chmod 0664 /sys/class/qcom-battery/pd_verifed
-
-    # GPU paths
-    chown system system /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
-    chmod 0660 /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
-    chown system system /sys/class/kgsl/kgsl-3d0/gpuclk
-    chmod 0660 /sys/class/kgsl/kgsl-3d0/gpuclk
-    chown system system /sys/class/kgsl/kgsl-3d0/temp
-    chmod 0660 /sys/class/kgsl/kgsl-3d0/temp
-
-    # RAM frequency
-    chown system system /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
-    chmod 0660 /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
 
 on property:vendor.display.lcd_density=560
    setprop dalvik.vm.heapgrowthlimit 256m
