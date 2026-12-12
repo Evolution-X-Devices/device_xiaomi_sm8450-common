@@ -145,12 +145,21 @@ blob_fixups: blob_fixups_user_type = {
        'vendor/etc/media_codecs_diwali_v1.xml',
        'vendor/etc/media_codecs_diwali_v2.xml',
        'vendor/etc/media_codecs_taro.xml',
-       'vendor/etc/media_codecs_ukee.xml',
     ): blob_fixup()
         .regex_replace('.+media_codecs_(google_audio|google_c2|google_telephony|vendor_audio|dolby_audio|dolby_vision).+\n', '')
         .regex_replace(
             r'(\s*)<Include href="media_codecs_c2_audio.xml" />',
             r'\1<Include href="media_codecs_dolby_audio.xml" />\1<Include href="media_codecs_dolby_vision.xml" />\1<Include href="media_codecs_c2_audio.xml" />',
+        ),
+    'vendor/etc/media_codecs_ukee.xml': blob_fixup()
+        .regex_replace('.+media_codecs_(google_audio|google_c2|google_telephony|vendor_audio|dolby_audio|dolby_vision).+\n', '')
+        .regex_replace(
+            r'(\s*)<Include href="media_codecs_c2_audio.xml" />',
+            r'\1<Include href="media_codecs_dolby_audio.xml" />\1<Include href="media_codecs_dolby_vision.xml" />\1<Include href="media_codecs_c2_audio.xml" />',
+        )
+        .regex_replace(
+            r'([ \t]*)<Feature name="adaptive-playback" />',
+            r'\g<0>\n\1<Feature name="dynamic-color-aspects" />',
         ),
     (
         'vendor/etc/media_cape/video_system_specs.json',
