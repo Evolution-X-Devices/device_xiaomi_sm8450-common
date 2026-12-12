@@ -18,6 +18,9 @@ allow vendor_sensor_notifier vendor_sysfs_sensors:file r_file_perms;
 # UDALS capture and per-unit calibration (marble/mayfly extension).
 hal_client_domain(vendor_sensor_notifier, hal_graphics_composer)
 hal_client_domain(vendor_sensor_notifier, hal_graphics_allocator)
+
+# for per-unit UDALS factory calibration (/mnt/vendor/persist/sensors/lightSensorCali.json)
+allow vendor_sensor_notifier mnt_vendor_file:dir search;
 r_dir_file(vendor_sensor_notifier, vendor_persist_sensors_file)
 
 # for libssccalapi@2.0
