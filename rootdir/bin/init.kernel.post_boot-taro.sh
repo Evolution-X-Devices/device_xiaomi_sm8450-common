@@ -49,30 +49,31 @@ echo 30 > /sys/devices/system/cpu/cpu7/core_ctl/busy_down_thres
 echo 100 > /sys/devices/system/cpu/cpu7/core_ctl/offline_delay_ms
 echo 1 > /sys/devices/system/cpu/cpu7/core_ctl/task_thres
 
-# 6.6 WALT core_ctl stays uninitialized until every cluster has its
-# nr_run/assist masks written, and core_ctl_check() bails out before
-# evaluating anything. nr_prev_assist_thresh is gone; the assist logic
-# is now described by these masks.
-echo 0x0F > /sys/devices/system/cpu/cpu0/core_ctl/nrrun_cpu_mask
+# Core control CPU masks. The 6.6 WALT core_ctl stays inactive until
+# all four masks are written for every cluster. These values replicate
+# the 5.10 behaviour: each cluster counts the tasks on its own and all
+# bigger clusters plus misfits of the cluster below; gold+ also unpauses
+# to assist gold (gold tasks plus silver misfits beyond the active gold
+# CPUs); gold never assists silver (5.10 default threshold UINT_MAX).
+echo 0xff > /sys/devices/system/cpu/cpu0/core_ctl/nrrun_cpu_mask
 echo 0x00 > /sys/devices/system/cpu/cpu0/core_ctl/nrrun_cpu_misfit_mask
 echo 0x00 > /sys/devices/system/cpu/cpu0/core_ctl/assist_cpu_mask
 echo 0x00 > /sys/devices/system/cpu/cpu0/core_ctl/assist_cpu_misfit_mask
-
-echo 0x70 > /sys/devices/system/cpu/cpu4/core_ctl/nrrun_cpu_mask
-echo 0x0F > /sys/devices/system/cpu/cpu4/core_ctl/nrrun_cpu_misfit_mask
+echo 0xf0 > /sys/devices/system/cpu/cpu4/core_ctl/nrrun_cpu_mask
+echo 0x0f > /sys/devices/system/cpu/cpu4/core_ctl/nrrun_cpu_misfit_mask
 echo 0x00 > /sys/devices/system/cpu/cpu4/core_ctl/assist_cpu_mask
 echo 0x00 > /sys/devices/system/cpu/cpu4/core_ctl/assist_cpu_misfit_mask
-
 echo 0x80 > /sys/devices/system/cpu/cpu7/core_ctl/nrrun_cpu_mask
 echo 0x70 > /sys/devices/system/cpu/cpu7/core_ctl/nrrun_cpu_misfit_mask
 echo 0x70 > /sys/devices/system/cpu/cpu7/core_ctl/assist_cpu_mask
-echo 0x0F > /sys/devices/system/cpu/cpu7/core_ctl/assist_cpu_misfit_mask
+echo 0x0f > /sys/devices/system/cpu/cpu7/core_ctl/assist_cpu_misfit_mask
 
-# 6.6 WALT defaults core_ctl to disabled on every cluster, unlike 5.10.
-# Keep it that way explicitly so no CPU gets paused under load.
+# Disable Core control on silver
 echo 0 > /sys/devices/system/cpu/cpu0/core_ctl/enable
-echo 0 > /sys/devices/system/cpu/cpu4/core_ctl/enable
-echo 0 > /sys/devices/system/cpu/cpu7/core_ctl/enable
+
+# Enable Core control on gold and gold+ (6.6 WALT defaults to off, 5.10 to on)
+echo 1 > /sys/devices/system/cpu/cpu4/core_ctl/enable
+echo 1 > /sys/devices/system/cpu/cpu7/core_ctl/enable
 
 # Setting b.L scheduler parameters
 echo 95 95 > /proc/sys/walt/sched_upmigrate

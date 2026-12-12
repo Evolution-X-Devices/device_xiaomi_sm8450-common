@@ -99,9 +99,9 @@ on early-boot
     start vendor.sensors
     verity_update_state
     # Wait for the FastRPC devices before dependent services
-    wait /dev/fastrpc-adsp 2
+    wait /dev/fastrpc-adsp-secure 2
     wait /dev/fastrpc-cdsp 2
-    wait /dev/fastrpc-sdsp 2
+    wait /dev/fastrpc-sdsp-secure 2
 
 on boot
     write /dev/cpuset/audio-app/cpus 1-2
@@ -155,8 +155,6 @@ on boot
     # Battery charger controls
     chown system system /sys/class/qcom-battery/charge_thermal_limit
     chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
-    chown system system /sys/class/qcom-battery/charging_enabled
-    chmod 0660 /sys/class/qcom-battery/charging_enabled
     chown system system /sys/class/qcom-battery/input_suspend
     chmod 0660 /sys/class/qcom-battery/input_suspend
     chown system system /sys/class/qcom-battery/reverse_chg_mode
@@ -223,4 +221,6 @@ on property:sys.shutdown.requested=*
 on early-boot && property:persist.vendor.pcie.boot_option=*
     write /sys/bus/platform/devices/1c00000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
     write /sys/bus/platform/devices/1c08000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
+    write /sys/bus/platform/devices/1c00000.pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
+    write /sys/bus/platform/devices/1c08000.pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
 

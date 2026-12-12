@@ -11,6 +11,7 @@ soong_namespace {
         "hardware/google/pixel/power-libperfmgr",
         "hardware/lineage/interfaces/power-libperfmgr",
         "hardware/qcom-caf/common/libqti-perfd-client",
+        "hardware/qcom-caf/sm8450-6.6",
         "hardware/xiaomi",
         "vendor/qcom/opensource/commonsys-intf/display",
     ],

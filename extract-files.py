@@ -189,7 +189,8 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.hardware.camera.common-V2-ndk.so', 'android.hardware.camera.common-V1-ndk.so')
         .replace_needed('android.hardware.graphics.allocator-V1-ndk.so', 'android.hardware.graphics.allocator-V2-ndk.so'),
     'vendor/lib64/libdisplayqos.so': blob_fixup()
-        .sig_replace('68 00 b0 52', 'a8 00 b0 52')
+        # Use the DPU 8.x parameters for every DPU 8.x (waipio is 8.1, cape is 8.5)
+        .sig_replace('68 00 b0 52 3f 00 08 6b', '28 7c 1c 53 1f 21 00 71')
         .sig_replace(
             '44 50 55 38 33 30 2e 78 6d 6c',
             '44 50 55 38 5f 5f 2e 78 6d 6c',
