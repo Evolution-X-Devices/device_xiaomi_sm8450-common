@@ -817,6 +817,16 @@
     },
     {
       "PowerHint": "Flipendo",
+      "Type": "MaskHint",
+      "Value": "LOW_POWER"
+    },
+    {
+      "PowerHint": "Flipendo",
+      "Type": "EndHint",
+      "Value": "LOW_POWER"
+    },
+    {
+      "PowerHint": "Flipendo",
       "Node": "CPULittleClusterMaxFreq",
       "Duration": 0,
       "Value": "1440000"
@@ -835,6 +845,30 @@
     },
     {
       "PowerHint": "Flipendo",
+      "Node": "GPUMaxFreq",
+      "Duration": 0,
+      "Value": "439000000"
+    },
+    {
+      "PowerHint": "LOW_POWER",
+      "Node": "CPULittleClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1440000"
+    },
+    {
+      "PowerHint": "LOW_POWER",
+      "Node": "CPUBigClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1766400"
+    },
+    {
+      "PowerHint": "LOW_POWER",
+      "Node": "CPUBigPlusClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1996800"
+    },
+    {
+      "PowerHint": "LOW_POWER",
       "Node": "GPUMaxFreq",
       "Duration": 0,
       "Value": "439000000"
