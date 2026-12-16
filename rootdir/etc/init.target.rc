@@ -152,6 +152,18 @@ on boot
     chown system system /sys/class/power_supply/battery/temp
     chmod 0660 /sys/class/power_supply/battery/temp
 
+    # Battery charger controls
+    chown system system /sys/class/qcom-battery/charge_thermal_limit
+    chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
+    chown system system /sys/class/qcom-battery/input_suspend
+    chmod 0660 /sys/class/qcom-battery/input_suspend
+    chown system system /sys/class/qcom-battery/reverse_chg_mode
+    chmod 0644 /sys/class/qcom-battery/reverse_chg_mode
+    chown system system /sys/class/qcom-battery/sport_mode
+    chmod 0664 /sys/class/qcom-battery/sport_mode
+    chown system system /sys/class/qcom-battery/pd_verifed
+    chmod 0664 /sys/class/qcom-battery/pd_verifed
+
     # GPU paths
     chown system system /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
     chmod 0660 /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage
@@ -165,7 +177,8 @@ on boot
     chmod 0660 /sys/devices/system/cpu/bus_dcvs/DDR/cur_freq
 
 on property:sys.boot_completed=1
-    # Battery charger controls (created asynchronously after ADSP pmic_glink probe)
+    # Battery charger controls, again: on some devices qti_battery_charger
+    # probes over pmic_glink after 'on boot' and the nodes above are missing
     chown system system /sys/class/qcom-battery/charge_thermal_limit
     chmod 0660 /sys/class/qcom-battery/charge_thermal_limit
     chown system system /sys/class/qcom-battery/input_suspend
