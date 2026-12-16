@@ -99,7 +99,7 @@
     <!-- Charge Boost -->
     <string name="charge_boost_title">Charge Boost</string>
     <string name="charge_boost_summary">Faster wired charging</string>
-    <string name="charge_boost_switch_summary">Use the same wired fast charge boost as HyperOS</string>
+    <string name="charge_boost_switch_summary">Keep charging fast while the screen is on. Turn off if the phone gets too warm.</string>
     <string name="charge_boost_unsupported">Not supported on this device</string>
     <string name="charge_boost_force_auth_title">Force charger authentication</string>
     <string name="charge_boost_force_auth_summary">Experimental. Marks the charger as verified when a genuine Xiaomi charger never reaches its fast mode. Leave off unless charging stays slow.</string>
