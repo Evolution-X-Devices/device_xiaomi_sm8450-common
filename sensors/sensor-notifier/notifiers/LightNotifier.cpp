@@ -21,6 +21,10 @@ static const std::string kDisplayPrimary = "/sys/devices/platform/soc/soc:qcom,d
 static const std::string kDisplaySecondary =
         "/sys/devices/platform/soc/soc:qcom,dsi-display-secondary";
 
+// Display nodes can notify on every frame during a brightness ramp; the
+// latest value is always read, so coalescing wake-ups loses nothing.
+static constexpr std::chrono::milliseconds kMinWakeInterval{16};
+
 static const std::vector<std::pair<std::string, notify_t>> kDisplayNodes = {
         {"panel_power_state", POWER_STATE},
         {"dynamic_fps", DISPLAY_FREQUENCY},
@@ -91,6 +95,7 @@ void LightNotifier::notify() {
     }
 
     _oem_msg msg{};
+    std::chrono::steady_clock::time_point lastWake{};
 
     // Read once so that the next poll only returns on changes
     for (size_t i = 0; i < numSysfs; i++) {
@@ -132,5 +137,6 @@ void LightNotifier::notify() {
         if (wakeFd >= 0 && (pollfds[numSysfs].revents & POLLIN)) {
             break;
         }
+        throttleWakeup(&lastWake, kMinWakeInterval);
     }
 }

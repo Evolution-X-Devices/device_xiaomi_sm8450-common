@@ -18,6 +18,7 @@
 #include "SensorNotifierUtils.h"
 
 static const std::string kTouchDevice = "/dev/xiaomi-touch";
+static constexpr std::chrono::milliseconds kMinWakeInterval{50};
 
 using android::hardware::Return;
 using android::hardware::Void;
@@ -95,6 +96,7 @@ void NonUiNotifier::notify() {
     }
 
     bool firstRead = true;
+    std::chrono::steady_clock::time_point lastWake{};
     while (mActive) {
         if (!firstRead) {
             int rc = poll(pollfds.data(), pollfds.size(), wakeFd >= 0 ? -1 : 500);
@@ -109,6 +111,7 @@ void NonUiNotifier::notify() {
             if (wakeFd >= 0 && (pollfds[numSysfs].revents & POLLIN)) {
                 break;
             }
+            throttleWakeup(&lastWake, kMinWakeInterval);
         }
         firstRead = false;
 
