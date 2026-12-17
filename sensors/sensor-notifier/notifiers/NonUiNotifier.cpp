@@ -96,6 +96,7 @@ void NonUiNotifier::notify() {
     }
 
     bool firstRead = true;
+    int lastEnabled = -1;
     std::chrono::steady_clock::time_point lastWake{};
     while (mActive) {
         if (!firstRead) {
@@ -123,6 +124,10 @@ void NonUiNotifier::notify() {
                 enabled = true;
             }
         }
+        if (static_cast<int>(enabled) == lastEnabled) {
+            continue;
+        }
+        lastEnabled = enabled;
         if (enabled) {
             res = mQueue->enableSensor(mSensorHandle, 20000 /* sample period */, 0 /* latency */);
             if (res != Result::OK) {
