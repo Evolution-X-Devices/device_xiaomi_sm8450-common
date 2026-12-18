@@ -16,7 +16,7 @@
 #include "notifiers/NonUiNotifier.h"
 
 int main() {
-    ABinderProcess_setThreadPoolMaxThreadCount(2);
+    ABinderProcess_setThreadPoolMaxThreadCount(4);
     ABinderProcess_startThreadPool();
 
     sp<ISensorManager> manager = ISensorManager::getService();
