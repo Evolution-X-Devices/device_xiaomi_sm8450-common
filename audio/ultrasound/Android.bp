@@ -1,0 +1,26 @@
+//
+// SPDX-FileCopyrightText: 2026 Ahmet033
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libultrasoundproximity.xiaomi",
+    vendor: true,
+    srcs: ["UltrasoundProximity.cpp"],
+    header_libs: [
+        "libarpal_headers",
+        "libarosal_headers",
+        "libspf-headers",
+    ],
+    shared_libs: [
+        "libar-pal",
+        "libcutils",
+        "liblog",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+        "-Wno-unused-result",
+    ],
+}

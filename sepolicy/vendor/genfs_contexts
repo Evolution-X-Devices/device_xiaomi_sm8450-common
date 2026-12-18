@@ -45,6 +45,8 @@ genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,
 genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300:pwrkey-resin-bark/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:fingerprint_goodix/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:fingerprint_fpc/wakeup u:object_r:sysfs_wakeup:s0
+# 1c00000.pcie wakeup/net labels come from sepolicy_vndr sm8750 compat
+genfscon sysfs /devices/platform/soc/1c08000.pcie/wakeup u:object_r:sysfs_wakeup:s0
 
 # sysfs_wakeup
 genfscon sysfs /devices/platform/soc/a90000.i2c/i2c-4/4-0051/wakeup/wakeup36 u:object_r:sysfs_wakeup:s0
