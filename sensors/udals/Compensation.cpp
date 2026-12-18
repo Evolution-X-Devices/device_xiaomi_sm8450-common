@@ -53,6 +53,25 @@ bool numbers(const Json::Value& value, size_t count, std::vector<double>* output
     return true;
 }
 
+// Factory calibration marks a table or scale it did not calibrate with a zero
+// version. A missing version is accepted, as in the reference configuration.
+bool versioned(const Json::Value& object, const char* key) {
+    if (!object.isMember(key)) return true;
+    const auto& value = object[key];
+    int version = 0;
+    if (value.isString()) {
+        std::istringstream stream(value.asString());
+        if (!(stream >> version)) return false;
+        stream >> std::ws;
+        if (!stream.eof()) return false;
+    } else if (value.isInt()) {
+        version = value.asInt();
+    } else {
+        return false;
+    }
+    return version > 0;
+}
+
 bool channels(const Json::Value& value, Channels* output) {
     std::vector<double> values;
     if (!numbers(value, 4, &values)) return false;
@@ -137,14 +156,20 @@ bool Compensation::load(const std::string& modelPath, const std::string& configP
     if (hasCalibration) {
         if (!readJson(calibrationPath, &calibration, error)) return false;
         const auto& cal = calibration["Als"];
-        if (cal.isMember("panel_Info_cali") &&
-            !curve(cal["panel_Info_cali"]["data_w"], &parsed.mCalibrated))
+        // Units that were not calibrated for a table or the channel scale keep
+        // unity for it instead of mixing in the template values.
+        const auto& panel = cal["panel_Info_cali"];
+        if (cal.isMember("panel_Info_cali") && versioned(panel, "ver_w") &&
+            !curve(panel["data_w"], &parsed.mCalibrated))
             return false;
-        if (cal.isMember("panel_Info_cali_dc") &&
-            !curve(cal["panel_Info_cali_dc"]["data_w"], &parsed.mCalibratedDc))
+        const auto& panelDc = cal["panel_Info_cali_dc"];
+        if (cal.isMember("panel_Info_cali_dc") && versioned(panelDc, "ver_w") &&
+            !curve(panelDc["data_w"], &parsed.mCalibratedDc))
             return false;
-        if (cal.isMember("channel_scale") &&
-            !channels(cal["channel_scale"]["scale_data"], &parsed.mScale))
+        const auto& scale = cal["channel_scale"];
+        if (cal.isMember("channel_scale") && versioned(scale, "ver") &&
+            (!scale["owner"].isString() || scale["owner"].asString() == owner) &&
+            !channels(scale["scale_data"], &parsed.mScale))
             return false;
         for (double scale : parsed.mScale)
             if (scale <= 0) return false;

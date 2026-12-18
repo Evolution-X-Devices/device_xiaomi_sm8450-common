@@ -34,7 +34,8 @@ The active stock paths are:
 Both active paths scale predicted channel contributions by the interpolated
 per-unit/reference WHITE table ratio. The RGB tables in marble's JSON are
 not the source of the neural-network predictions. Missing per-unit calibration
-leaves the stock model unscaled. Invalid/inaccessible calibration is reported
+leaves the stock model unscaled, as do tables or scales the factory marks
+uncalibrated (version 0). Invalid/inaccessible calibration is reported
 instead of being silently treated as missing. Channel scales are applied
 after subtraction. Per-unit calibration files are never modified.
 
