@@ -4,6 +4,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -17,6 +22,11 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
+from extract_utils.tools import (
+    DEFAULT_PATCHELF_VERSION,
+    patchelf_version_path_map,
+)
+from extract_utils.utils import run_cmd
 
 namespace_imports = [
     'device/xiaomi/sm8450-common',
@@ -35,6 +45,51 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
 
 def lib_fixup_system_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_system' if partition in ['system', 'system_ext', 'product'] else None
+
+
+# SurfaceComposerClient::Transaction imports of libwfdmmsrc_system.so routed to
+# libwfd_transaction_shim (device/xiaomi/sm8450-common/compat/wfd_transaction_shim.cpp)
+wfd_transaction_symbols = [
+    (
+        '_ZN7android21SurfaceComposerClient11TransactionC1Ev',
+        'wfd_txn_ctor',
+    ),
+    (
+        '_ZN7android21SurfaceComposerClient11Transaction17setDisplaySurfaceERKNS_2spINS_7IBinderEEERKNS2_INS_7SurfaceEEE',
+        'wfd_txn_setDisplaySurface',
+    ),
+    (
+        '_ZN7android21SurfaceComposerClient11Transaction20setDisplayLayerStackERKNS_2spINS_7IBinderEEENS_2ui10LayerStackE',
+        'wfd_txn_setDisplayLayerStack',
+    ),
+    (
+        '_ZN7android21SurfaceComposerClient11Transaction20setDisplayProjectionERKNS_2spINS_7IBinderEEENS_2ui8RotationERKNS_4RectESB_',
+        'wfd_txn_setDisplayProjection',
+    ),
+    (
+        '_ZN7android21SurfaceComposerClient11Transaction5applyEbb',
+        'wfd_txn_apply',
+    ),
+]
+
+
+def rename_wfd_transaction_symbols(ctx, file, file_path, *args, **kwargs):
+    if b'_ZN7android21SurfaceComposerClient11TransactionC1Ev\x00' not in Path(file_path).read_bytes():
+        return
+    with tempfile.NamedTemporaryFile('w', delete=False) as name_map:
+        for old_sym, new_sym in wfd_transaction_symbols:
+            name_map.write(f'{old_sym} {new_sym}\n')
+    try:
+        run_cmd(
+            [
+                patchelf_version_path_map[DEFAULT_PATCHELF_VERSION],
+                '--rename-dynamic-symbols',
+                name_map.name,
+                file_path,
+            ]
+        )
+    finally:
+        os.unlink(name_map.name)
 
 
 lib_fixups: lib_fixups_user_type = {
@@ -60,6 +115,21 @@ blob_fixups: blob_fixups_user_type = {
         .apktool_patch('blob-patches/WfdCommon.patch'),
     'system_ext/etc/seccomp_policy/tcmd.policy': blob_fixup()
         .add_line_if_missing('lseek: 1'),
+    # Grow the android::Surface allocation at 0x1c484 from 0x4a0 to 0x600: it is
+    # 0x508 in Android 17 QPR2, and our frameworks/native adds more fields. Also
+    # NOP the inlined 0x1f8 ~Transaction() call at 0x1c5d0, and route
+    # Transaction methods through libwfd_transaction_shim.so.
+    'system_ext/lib64/libwfdmmsrc_system.so': blob_fixup()
+        .sig_replace(
+            '34 0a 00 94 00 94 80 52 ea 06 00 94',
+            '34 0a 00 94 00 c0 80 52 ea 06 00 94',
+        )
+        .sig_replace(
+            'e0 43 00 91 79 00 00 94 f3 03 1f 2a',
+            'e0 43 00 91 1f 20 03 d5 f3 03 1f 2a',
+        )
+        .call(rename_wfd_transaction_symbols, need_tmp_dir=False)
+        .add_needed('libwfd_transaction_shim.so'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V6-cpp.so'),
     'system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2-halimpl.so': blob_fixup()

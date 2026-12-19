@@ -24,3 +24,18 @@ cc_library_shared {
     ],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
+
+cc_library_shared {
+    name: "libwfd_transaction_shim",
+    system_ext_specific: true,
+    compile_multilib: "64",
+    srcs: ["wfd_transaction_shim.cpp"],
+    shared_libs: [
+        "libbinder",
+        "libgui",
+        "liblog",
+        "libui",
+        "libutils",
+    ],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

@@ -559,7 +559,8 @@ PRODUCT_COPY_FILES += \
 # WiFi Display
 PRODUCT_PACKAGES += \
     android.media.audio.common.types-V2-cpp:64 \
-    vendor.qti.hardware.display.config-V5-ndk:64
+    vendor.qti.hardware.display.config-V5-ndk:64 \
+    libwfd_transaction_shim
 
 # WiFi firmware symlinks
 PRODUCT_PACKAGES += \
