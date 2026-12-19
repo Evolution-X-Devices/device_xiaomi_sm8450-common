@@ -158,7 +158,7 @@ blob_fixups: blob_fixups_user_type = {
             r'\1<Include href="media_codecs_dolby_audio.xml" />\1<Include href="media_codecs_dolby_vision.xml" />\1<Include href="media_codecs_c2_audio.xml" />',
         )
         .regex_replace(
-            r'([ \t]*)<Feature name="adaptive-playback" />',
+            r'([ \t]*)<Feature name="adaptive-playback" />(?!\n[ \t]*<Feature name="dynamic-color-aspects" />)',
             r'\g<0>\n\1<Feature name="dynamic-color-aspects" />',
         ),
     (
