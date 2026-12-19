@@ -1,0 +1,2 @@
+# settingsdebug.instant.packages
+get_prop(system_app, settingslib_prop)
