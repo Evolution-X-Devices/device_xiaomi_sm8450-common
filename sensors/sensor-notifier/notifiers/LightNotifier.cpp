@@ -29,6 +29,25 @@ static const std::vector<std::pair<std::string, notify_t>> kDisplayNodes = {
         {"dbv", BRIGHTNESS},
 };
 
+// SDE_MODE_DPMS_ON
+static constexpr int kPanelPowerOn = 0;
+
+namespace {
+
+struct DisplayState {
+    int power = kPanelPowerOn;
+    int brightness = -1;
+    int sentBrightness = -1;
+};
+
+struct Target {
+    notify_t notifyType;
+    const std::vector<int>* sensors;
+    size_t display;
+};
+
+}  // namespace
+
 LightNotifier::LightNotifier(sp<ISensorManager> manager) : SensorNotifier(manager) {
     std::stringstream lightSensorsPrimary(
             android::base::GetProperty("ro.vendor.sensors.notifier.light_sensors.primary", ""));
@@ -65,8 +84,10 @@ void LightNotifier::notify() {
 
     std::vector<android::base::unique_fd> fds;
     std::vector<struct pollfd> pollfds;
-    std::vector<std::pair<notify_t, std::vector<int>*>> targets;
-    for (const auto& [path, sensors] : displays) {
+    std::vector<Target> targets;
+    std::vector<DisplayState> states(displays.size());
+    for (size_t display = 0; display < displays.size(); display++) {
+        const auto& [path, sensors] = displays[display];
         for (const auto& [node, notifyType] : kDisplayNodes) {
             std::string nodePath = path + "/" + node;
             android::base::unique_fd fd(open(nodePath.c_str(), O_RDONLY));
@@ -76,7 +97,7 @@ void LightNotifier::notify() {
             }
 
             pollfds.push_back({.fd = fd.get(), .events = POLLERR | POLLPRI, .revents = 0});
-            targets.emplace_back(notifyType, sensors);
+            targets.push_back({notifyType, sensors, display});
             fds.push_back(std::move(fd));
         }
     }
@@ -92,7 +113,18 @@ void LightNotifier::notify() {
         pollfds.push_back({.fd = wakeFd, .events = POLLIN, .revents = 0});
     }
 
-    _oem_msg msg{};
+    auto send = [](const std::vector<int>& sensors, notify_t notifyType, int value) {
+        _oem_msg msg{};
+        msg.notifyType = notifyType;
+        msg.notifyTypeFloat = notifyType;
+        msg.value = value;
+        msg.unknown1 = 1;
+        msg.unknown2 = 5;
+        for (const auto sensorId : sensors) {
+            msg.sensorType = sensorId;
+            SscCalApiWrapper::getInstance().processMsg(&msg);
+        }
+    };
 
     // Read once so that the next poll only returns on changes
     for (size_t i = 0; i < numSysfs; i++) {
@@ -112,16 +144,27 @@ void LightNotifier::notify() {
                 continue;
             }
 
-            for (const auto sensorId : *targets[i].second) {
-                msg.sensorType = sensorId;
-                msg.notifyType = targets[i].first;
-                msg.notifyTypeFloat = targets[i].first;
-                msg.value = value;
-                msg.unknown1 = 1;
-                msg.unknown2 = 5;
-
-                SscCalApiWrapper::getInstance().processMsg(&msg);
+            DisplayState& state = states[targets[i].display];
+            if (targets[i].notifyType == BRIGHTNESS) {
+                state.brightness = value;
+                continue;
             }
+            if (targets[i].notifyType == POWER_STATE) {
+                state.power = value;
+            }
+            send(*targets[i].sensors, targets[i].notifyType, value);
+        }
+
+        // The doze brightness is not zero, but no lux is reported while the panel isn't fully on.
+        // Report it as zero, so that the sensor doesn't stay at the last reported lux.
+        for (size_t display = 0; display < states.size(); display++) {
+            DisplayState& state = states[display];
+            const int brightness = state.power == kPanelPowerOn ? state.brightness : 0;
+            if (brightness < 0 || brightness == state.sentBrightness) {
+                continue;
+            }
+            send(*displays[display].second, BRIGHTNESS, brightness);
+            state.sentBrightness = brightness;
         }
 
         int rc = poll(pollfds.data(), pollfds.size(), wakeFd >= 0 ? -1 : 500);
