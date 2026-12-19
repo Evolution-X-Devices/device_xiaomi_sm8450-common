@@ -168,6 +168,7 @@ void UDalsBleedCompensator::reset() {
     std::lock_guard<std::mutex> lock(mLock);
     mBacklight = 0;
     mSampledRgb.reset();
+    mLastLux.reset();
     mHold = {HoldMode::kWake, 0, false, 0.0f, SteadyClock::now()};
     ++mSampleSeq;
     mBacklightHistory.clear();
@@ -249,6 +250,19 @@ float UDalsBleedCompensator::maxWhiteBleedLuxLocked(uint32_t effBkl) const {
     const auto whiteBleed =
             mModel.predictBleed(static_cast<int>(effBkl), /*dc=*/false, mModel.maxWhiteRgb());
     return mModel.computeLux(whiteBleed, {}, /*dbv=*/0);
+}
+
+float UDalsBleedCompensator::boundedLuxLocked(const UdalsChannels& raw, uint32_t effBkl) const {
+    // The screen content is unknown, so the ambient light is somewhere between a fully white
+    // and a black screen above the sensor. Stay as close to the last known value as possible.
+    // The 6.6 DSI display driver exposes no DC-dimming node, so DC mode is always false.
+    const auto whiteBleed =
+            mModel.predictBleed(static_cast<int>(effBkl), /*dc=*/false, mModel.maxWhiteRgb());
+    const float whiteLux = mModel.computeLux(raw, whiteBleed, static_cast<int>(effBkl));
+    const float blackLux = mModel.computeLux(raw, {}, static_cast<int>(effBkl));
+    // Negative channel coefficients can invert the order.
+    const auto [minLux, maxLux] = std::minmax(whiteLux, blackLux);
+    return mLastLux ? std::clamp(*mLastLux, minLux, maxLux) : minLux;
 }
 
 bool UDalsBleedCompensator::isTransitionBleedPlausibleLocked(int8_t dir, uint32_t effBkl,
@@ -363,12 +377,19 @@ std::optional<float> UDalsBleedCompensator::compensate(const UdalsChannels& raw,
         mHold = {HoldMode::kNone, 0, timedOut, 0.0f, {}};
     }
 
-    // The 6.6 DSI display driver exposes no DC-dimming node, so DC mode is always false.
-    const UdalsChannels bleed =
-            (mSampledRgb && effBkl > 0)
-                    ? mModel.predictBleed(static_cast<int>(effBkl), /*dc=*/false, *mSampledRgb)
-                    : UdalsChannels{};
-    const float lux = mModel.computeLux(raw, bleed, static_cast<int>(effBkl));
+    float lux;
+    if (effBkl == 0) {
+        lux = mModel.computeLux(raw, {}, /*dbv=*/0);
+    } else if (!mSampledRgb || mHold.timedOut) {
+        // No capture, or the last one predates a change that couldn't be captured in time.
+        lux = boundedLuxLocked(raw, effBkl);
+    } else {
+        // The 6.6 DSI display driver exposes no DC-dimming node, so DC mode is always false.
+        const auto bleed =
+                mModel.predictBleed(static_cast<int>(effBkl), /*dc=*/false, *mSampledRgb);
+        lux = mModel.computeLux(raw, bleed, static_cast<int>(effBkl));
+    }
+    mLastLux = lux;
     auto filtered = mFilter.apply(lux);
     if (filtered) {
         mFilter.markReported(*filtered);
