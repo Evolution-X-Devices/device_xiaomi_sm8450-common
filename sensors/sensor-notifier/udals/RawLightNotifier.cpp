@@ -153,6 +153,10 @@ bool RawLightNotifier::setSensorEnabled(bool enable) {
     }
     auto res = enable ? mQueue->enableSensor(mSensorHandle, mSamplingPeriodUs, 0 /* latency */)
                       : mQueue->disableSensor(mSensorHandle);
+    if (res.isDeadObject()) {
+        // The queue is gone for good, let init start us again.
+        LOG(FATAL) << "sensor service died";
+    }
     if (!res.isOk() || static_cast<Result>(res) != Result::OK) {
         LOG(ERROR) << "failed to " << (enable ? "enable" : "disable") << " sensor";
         return false;
