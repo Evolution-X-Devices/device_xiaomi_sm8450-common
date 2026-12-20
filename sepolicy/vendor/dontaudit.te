@@ -20,3 +20,8 @@ dontaudit hal_audio_default boot_status_prop:file r_file_perms;
 # The fingerprint HAL lists / and the audio HAL probes /sys/kernel/debug (an empty sysfs directory when debugfs is not mounted)
 dontaudit hal_fingerprint_default rootfs:dir read;
 dontaudit hal_audio_default sysfs:dir read;
+dontaudit hal_audio_default debugfs:dir read;
+
+# Silence benign boot-time probes
+dontaudit hal_health_default vendor_soc_name_prop:file r_file_perms;
+dontaudit hal_nfc_default vendor_default_prop:property_service set;
