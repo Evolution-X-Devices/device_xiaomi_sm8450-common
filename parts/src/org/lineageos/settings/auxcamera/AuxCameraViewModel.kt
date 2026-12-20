@@ -28,7 +28,7 @@ class AuxCameraViewModel(
     private val utils: AuxCameraUtils,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AuxCameraUiState())
+    private val _uiState = MutableStateFlow(AuxCameraUiState(isAllowlist = utils.isAllowlist))
 
     val uiState: StateFlow<AuxCameraUiState> = _uiState.asStateFlow()
 
@@ -75,6 +75,8 @@ class AuxCameraViewModel(
 
     private fun loadApps() {
         viewModelScope.launch(Dispatchers.IO) {
+            // Pick up camera apps installed or removed since the list was last applied
+            utils.restore(context)
             val enabledApps = utils.getApps(context)
 
             val apps = launcherApps
@@ -82,7 +84,8 @@ class AuxCameraViewModel(
                 .asSequence()
                 .distinctBy { it.componentName.packageName }
                 .filterNot {
-                    it.componentName.packageName == context.packageName
+                    it.componentName.packageName == context.packageName ||
+                        utils.isAlwaysAllowed(it.componentName.packageName)
                 }
                 .map { info ->
                     AuxCameraAppState(

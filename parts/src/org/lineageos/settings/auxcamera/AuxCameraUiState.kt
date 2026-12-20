@@ -10,6 +10,7 @@ package org.lineageos.settings.auxcamera
 import android.graphics.drawable.Drawable
 
 data class AuxCameraUiState(
+    val isAllowlist: Boolean = false,
     val isEnabled: Boolean = false,
     val apps: List<AuxCameraAppState> = emptyList(),
 )
