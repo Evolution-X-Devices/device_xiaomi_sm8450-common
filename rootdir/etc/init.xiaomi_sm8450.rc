@@ -19,6 +19,9 @@ on boot
     mkdir /data/vendor/modem 0777 radio radio
 
     chown cameraserver cameraserver /sys/class/thermal/thermal_message/flash_state
+    # Allow camera HAL to boost camera-daemon CPU shares
+    chown system camera /dev/cpuctl/camera-daemon/cpu.shares
+    chmod 0664 /dev/cpuctl/camera-daemon/cpu.shares
     chown system system /sys/module/perf_helper/mimd/mimdtrigger
 
     # Create persist for camera calibration data
