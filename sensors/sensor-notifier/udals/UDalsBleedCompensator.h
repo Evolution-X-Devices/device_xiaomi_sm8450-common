@@ -71,6 +71,7 @@ class UDalsBleedCompensator {
     uint32_t effectiveBacklightLocked(int64_t sampleTimeNs) const;
     float currentBleedLuxLocked(uint32_t effBkl) const;
     float maxWhiteBleedLuxLocked(uint32_t effBkl) const;
+    float boundedLuxLocked(const UdalsChannels& raw, uint32_t effBkl) const;
     bool isTransitionBleedPlausibleLocked(int8_t dir, uint32_t effBkl, float uncompLux,
                                           float anchorUncompLux) const;
 
@@ -81,5 +82,6 @@ class UDalsBleedCompensator {
     uint64_t mSampleSeq = 0;
     HoldState mHold{};
     std::optional<UdalsRgb> mSampledRgb;
+    std::optional<float> mLastLux;
     std::deque<BacklightEntry> mBacklightHistory;
 };

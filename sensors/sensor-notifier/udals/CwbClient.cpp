@@ -907,6 +907,9 @@ void CwbClient::captureWorkerThread() {
                         mSession.cwbPaused = true;
                         mSession.captureRequested = false;
                         mSession.clearTriggerTracking();
+                        if (mCompensator != nullptr) {
+                            mCompensator->clearSample();
+                        }
                         paused = true;
                     }
                 }
