@@ -58,8 +58,20 @@ fun AuxCameraScreen(
                 ExpressiveGroup(title = "") {
                     item {
                         ExpressiveSwitchRow(
-                            titleText = stringResource(R.string.aux_camera_enable),
-                            summaryText = stringResource(R.string.aux_camera_summary),
+                            titleText = stringResource(
+                                if (uiState.isAllowlist) {
+                                    R.string.aux_camera_allow_enable
+                                } else {
+                                    R.string.aux_camera_restrict_enable
+                                }
+                            ),
+                            summaryText = stringResource(
+                                if (uiState.isAllowlist) {
+                                    R.string.aux_camera_allow_summary
+                                } else {
+                                    R.string.aux_camera_restrict_summary
+                                }
+                            ),
                             isChecked = uiState.isEnabled,
                             onChange = { viewModel.toggleEnabled(it) },
                         )

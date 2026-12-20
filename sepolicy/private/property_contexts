@@ -7,6 +7,7 @@ settingsdebug.instant.packages u:object_r:settingslib_prop:s0
 
 # XiaomiParts
 sys.perf_mode_active                         u:object_r:exported_system_prop:s0
+persist.sys.aux_camera_allowlist             u:object_r:aux_camera_control_prop:s0
 persist.sys.aux_camera_control               u:object_r:aux_camera_control_prop:s0
 
 # Xiaomi properties read by vendor blobs (qcrild)

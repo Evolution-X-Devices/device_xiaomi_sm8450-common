@@ -71,9 +71,12 @@
     <string name="custom_seekbar_default_value_is_set">Default value is set</string>
 
     <!-- Aux Camera -->
-    <string name="aux_camera_title">Restrict Auxiliary Cameras</string>
-    <string name="aux_camera_summary">Hide auxiliary camera lenses from selected apps</string>
-    <string name="aux_camera_enable">Enable restrictions</string>
+    <string name="aux_camera_title">Auxiliary Cameras</string>
+    <string name="aux_camera_summary">Control which apps can use the auxiliary camera lenses</string>
+    <string name="aux_camera_allow_enable">Allow selected apps</string>
+    <string name="aux_camera_allow_summary">Auxiliary camera lenses are hidden from other apps. Some apps may misbehave when they can see them.</string>
+    <string name="aux_camera_restrict_enable">Enable restrictions</string>
+    <string name="aux_camera_restrict_summary">Hide auxiliary camera lenses from selected apps</string>
     <string name="aux_camera_empty">No apps found</string>
     <string name="aux_camera_limit_reached">Too many apps selected, turn another one off first</string>
 
