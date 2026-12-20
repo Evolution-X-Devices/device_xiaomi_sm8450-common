@@ -172,6 +172,9 @@ on property:vendor.display.lcd_density=640
 
 on charger
     restart vendor.charger
+    # late-init never runs here, so /dev/.booting is never removed and ueventd
+    # keeps retrying missing firmware until the 60s kernel timeout
+    trigger firmware_mounts_complete
     start vendor.power_off_alarm
     write /sys/kernel/cnss/charger_mode 1
 
