@@ -35,12 +35,13 @@ class UDalsBleedCompensator {
     void clearSample();
     void setBacklight(uint32_t brightness);
     void setSampledRgb(const UdalsRgb& rgb);
+    // sampleTimeNs is the CLOCK_BOOTTIME timestamp of the sensor event (<= 0 uses current DBV).
     void updateTransitionHold(int8_t pendingDir, float uncompLux, float anchorUncompLux,
-                              uint64_t expectedSeq);
+                              uint64_t expectedSeq, int64_t sampleTimeNs);
     void clearTransitionHold();
-    bool isUnambiguousAmbient(float uncompLux) const;
+    bool isUnambiguousAmbient(float uncompLux, int64_t sampleTimeNs) const;
     float computeUncompensatedLux(const UdalsChannels& raw) const;
-    std::optional<float> compensate(const UdalsChannels& raw);
+    std::optional<float> compensate(const UdalsChannels& raw, int64_t sampleTimeNs);
     uint64_t getSampleSeq() const;
     uint32_t getBacklight() const;
 
@@ -48,8 +49,8 @@ class UDalsBleedCompensator {
     using SteadyClock = std::chrono::steady_clock;
     using TimePoint = SteadyClock::time_point;
 
-    struct BacklightHoldEntry {
-        TimePoint endTime;
+    struct BacklightEntry {
+        int64_t startTimeNs;
         uint32_t brightness;
     };
 
@@ -67,9 +68,7 @@ class UDalsBleedCompensator {
         TimePoint startTime{};
     };
 
-    void pruneBacklightHistoryLocked(TimePoint now);
-    uint32_t peakBacklightLocked(TimePoint now) const;
-    uint32_t effectiveBacklightLocked(TimePoint now);
+    uint32_t effectiveBacklightLocked(int64_t sampleTimeNs) const;
     float currentBleedLuxLocked(uint32_t effBkl) const;
     float maxWhiteBleedLuxLocked(uint32_t effBkl) const;
     bool isTransitionBleedPlausibleLocked(int8_t dir, uint32_t effBkl, float uncompLux,
@@ -82,5 +81,5 @@ class UDalsBleedCompensator {
     uint64_t mSampleSeq = 0;
     HoldState mHold{};
     std::optional<UdalsRgb> mSampledRgb;
-    std::deque<BacklightHoldEntry> mBacklightHistory;
+    std::deque<BacklightEntry> mBacklightHistory;
 };

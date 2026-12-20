@@ -357,7 +357,7 @@ bool CwbClient::evaluateTriggerLocked(const UdalsChannels& raw, float uncompLux,
     return false;
 }
 
-void CwbClient::onRawSensorSample(const UdalsChannels& raw, float uncompLux) {
+void CwbClient::onRawSensorSample(const UdalsChannels& raw, float uncompLux, int64_t sampleTimeNs) {
     if (!std::isfinite(uncompLux) || uncompLux < 0.0f || mInvalidRoi.load()) {
         return;
     }
@@ -368,8 +368,8 @@ void CwbClient::onRawSensorSample(const UdalsChannels& raw, float uncompLux) {
     }
 
     uint64_t seqBefore = (mCompensator != nullptr) ? mCompensator->getSampleSeq() : 0;
-    bool unambiguousAmbient =
-            (mCompensator != nullptr) && mCompensator->isUnambiguousAmbient(uncompLux);
+    bool unambiguousAmbient = (mCompensator != nullptr) &&
+                              mCompensator->isUnambiguousAmbient(uncompLux, sampleTimeNs);
     bool shouldNotify = false;
     int8_t pendingDir = 0;
     float anchorUncompLux = uncompLux;
@@ -428,7 +428,8 @@ void CwbClient::onRawSensorSample(const UdalsChannels& raw, float uncompLux) {
         }
     }
     if (mCompensator != nullptr) {
-        mCompensator->updateTransitionHold(pendingDir, uncompLux, anchorUncompLux, seqBefore);
+        mCompensator->updateTransitionHold(pendingDir, uncompLux, anchorUncompLux, seqBefore,
+                                           sampleTimeNs);
     }
     if (shouldNotify) {
         mCv.notify_one();

@@ -37,7 +37,7 @@ class CwbClient {
     bool start();
     void stop();
     void notifyBacklightChanged();
-    void onRawSensorSample(const UdalsChannels& raw, float uncompLux);
+    void onRawSensorSample(const UdalsChannels& raw, float uncompLux, int64_t sampleTimeNs);
 
   private:
     using SteadyClock = std::chrono::steady_clock;

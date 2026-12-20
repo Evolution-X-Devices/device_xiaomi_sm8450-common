@@ -71,9 +71,9 @@ class RawLightSensorCallback : public IEventQueueCallback {
             };
             if (auto cwb = mCwbClient.lock()) {
                 const float uncompLux = mCompensator->computeUncompensatedLux(raw);
-                cwb->onRawSensorSample(raw, uncompLux);
+                cwb->onRawSensorSample(raw, uncompLux, e.timestamp);
             }
-            auto compensated = mCompensator->compensate(raw);
+            auto compensated = mCompensator->compensate(raw, e.timestamp);
             if (!compensated) {
                 return Void();
             }

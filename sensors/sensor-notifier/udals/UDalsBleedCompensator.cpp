@@ -10,6 +10,7 @@
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
+#include <time.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -24,7 +25,8 @@ namespace {
 
 constexpr auto kWakeGateTimeout = std::chrono::milliseconds(250);
 constexpr auto kTransitionHoldTimeout = std::chrono::milliseconds(250);
-constexpr auto kBacklightRampDownHold = std::chrono::milliseconds(150);
+// Match Xiaomi's 20 ms brightness-to-sensor settle offset using CLOCK_BOOTTIME.
+constexpr int64_t kBacklightSettleNs = 20000000;
 constexpr size_t kMaxBacklightHistoryEntries = 64;
 constexpr float kTransitionBleedCeilingFactor = 1.5f;
 constexpr float kTransitionBleedCeilingMarginLux = 5.0f;
@@ -40,6 +42,12 @@ constexpr const char* kConfigPaths[] = {
 };
 
 constexpr const char kPersistCalibrationPath[] = "/mnt/vendor/persist/sensors/lightSensorCali.json";
+
+int64_t bootTimeNs() {
+    timespec ts{};
+    clock_gettime(CLOCK_BOOTTIME, &ts);
+    return static_cast<int64_t>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
+}
 
 float bleedCeilingLux(float bleed) {
     return bleed * kTransitionBleedCeilingFactor + kTransitionBleedCeilingMarginLux;
@@ -176,48 +184,35 @@ void UDalsBleedCompensator::clearSample() {
     mFilter.reset();
 }
 
-void UDalsBleedCompensator::pruneBacklightHistoryLocked(TimePoint now) {
-    while (!mBacklightHistory.empty() &&
-           (now - mBacklightHistory.front().endTime) >= kBacklightRampDownHold) {
-        mBacklightHistory.pop_front();
+uint32_t UDalsBleedCompensator::effectiveBacklightLocked(int64_t sampleTimeNs) const {
+    if (mBacklight == 0 || mBacklightHistory.empty() || sampleTimeNs <= 0) {
+        return mBacklight;
     }
-}
-
-uint32_t UDalsBleedCompensator::peakBacklightLocked(TimePoint now) const {
-    if (mBacklight == 0) {
-        return 0;
-    }
-    for (const auto& entry : mBacklightHistory) {
-        if ((now - entry.endTime) < kBacklightRampDownHold) {
-            return std::max(mBacklight, entry.brightness);
+    const int64_t targetNs = sampleTimeNs - kBacklightSettleNs;
+    for (auto it = mBacklightHistory.rbegin(); it != mBacklightHistory.rend(); ++it) {
+        if (it->startTimeNs <= targetNs) {
+            return it->brightness;
         }
     }
-    return mBacklight;
-}
-
-uint32_t UDalsBleedCompensator::effectiveBacklightLocked(TimePoint now) {
-    if (mBacklight == 0) {
-        return 0;
-    }
-    pruneBacklightHistoryLocked(now);
-    return peakBacklightLocked(now);
+    return mBacklightHistory.front().brightness;
 }
 
 void UDalsBleedCompensator::setBacklight(uint32_t brightness) {
     std::lock_guard<std::mutex> lock(mLock);
-    auto now = SteadyClock::now();
-    pruneBacklightHistoryLocked(now);
-    if (brightness < mBacklight && mBacklight > 0) {
-        // Hold the higher pre-step brightness across the hardware ALS integration window.
-        while (!mBacklightHistory.empty() && mBacklightHistory.back().brightness <= mBacklight) {
-            mBacklightHistory.pop_back();
-        }
-        mBacklightHistory.push_back({now, mBacklight});
-        while (mBacklightHistory.size() > kMaxBacklightHistoryEntries) {
-            mBacklightHistory.pop_front();
-        }
+    if (brightness == mBacklight) {
+        return;
+    }
+    if (brightness == 0 || mBacklight == 0) {
+        mBacklightHistory.clear();
     }
     mBacklight = brightness;
+    if (brightness == 0) {
+        return;
+    }
+    mBacklightHistory.push_back({bootTimeNs(), brightness});
+    if (mBacklightHistory.size() > kMaxBacklightHistoryEntries) {
+        mBacklightHistory.pop_front();
+    }
 }
 
 uint64_t UDalsBleedCompensator::getSampleSeq() const {
@@ -274,7 +269,8 @@ bool UDalsBleedCompensator::isTransitionBleedPlausibleLocked(int8_t dir, uint32_
 }
 
 void UDalsBleedCompensator::updateTransitionHold(int8_t pendingDir, float uncompLux,
-                                                 float anchorUncompLux, uint64_t expectedSeq) {
+                                                 float anchorUncompLux, uint64_t expectedSeq,
+                                                 int64_t sampleTimeNs) {
     std::lock_guard<std::mutex> lock(mLock);
     if (mHold.mode == HoldMode::kWake) {
         return;
@@ -294,7 +290,7 @@ void UDalsBleedCompensator::updateTransitionHold(int8_t pendingDir, float uncomp
     }
 
     auto now = SteadyClock::now();
-    uint32_t effBkl = effectiveBacklightLocked(now);
+    const uint32_t effBkl = effectiveBacklightLocked(sampleTimeNs);
     float effAnchor =
             (mHold.mode == HoldMode::kTransition) ? mHold.anchorUncompLux : anchorUncompLux;
     if (!isTransitionBleedPlausibleLocked(normalizedDir, effBkl, uncompLux, effAnchor)) {
@@ -314,13 +310,13 @@ void UDalsBleedCompensator::clearTransitionHold() {
     }
 }
 
-bool UDalsBleedCompensator::isUnambiguousAmbient(float uncompLux) const {
+bool UDalsBleedCompensator::isUnambiguousAmbient(float uncompLux, int64_t sampleTimeNs) const {
     if (!std::isfinite(uncompLux) || uncompLux <= 0.0f) {
         return false;
     }
     std::lock_guard<std::mutex> lock(mLock);
-    uint32_t peak = peakBacklightLocked(SteadyClock::now());
-    return uncompLux > bleedCeilingLux(maxWhiteBleedLuxLocked(peak));
+    const uint32_t effBkl = effectiveBacklightLocked(sampleTimeNs);
+    return uncompLux > bleedCeilingLux(maxWhiteBleedLuxLocked(effBkl));
 }
 
 float UDalsBleedCompensator::computeUncompensatedLux(const UdalsChannels& raw) const {
@@ -333,7 +329,8 @@ float UDalsBleedCompensator::computeUncompensatedLux(const UdalsChannels& raw) c
     return mModel.computeLux(raw, {}, /*dbv=*/0);
 }
 
-std::optional<float> UDalsBleedCompensator::compensate(const UdalsChannels& raw) {
+std::optional<float> UDalsBleedCompensator::compensate(const UdalsChannels& raw,
+                                                       int64_t sampleTimeNs) {
     for (double ch : raw) {
         if (!std::isfinite(ch) || ch < 0.0) {
             return std::nullopt;
@@ -351,7 +348,7 @@ std::optional<float> UDalsBleedCompensator::compensate(const UdalsChannels& raw)
         mHold = {};
     }
 
-    const uint32_t effBkl = effectiveBacklightLocked(now);
+    const uint32_t effBkl = effectiveBacklightLocked(sampleTimeNs);
 
     // Suppress emission while a bleed-plausible CWB capture is in flight so SSC holds steady
     // without polluting the stock filter window.
