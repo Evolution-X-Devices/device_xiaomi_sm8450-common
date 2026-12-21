@@ -38,6 +38,8 @@ namespace {
 
 constexpr const char kPanelPowerStateNode[] =
         "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/panel_power_state";
+constexpr const char kDynamicFpsNode[] =
+        "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/dynamic_fps";
 constexpr const char kDbvNode[] = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/dbv";
 constexpr int kPanelPowerOn = 0;
 constexpr int kPanelPowerOff = 5;
@@ -134,6 +136,32 @@ std::optional<uint32_t> readCurrentBrightness(int dbvFd) {
     return std::nullopt;
 }
 
+bool isHandledByLightNotifier(uint32_t sensorType) {
+    const std::string prop =
+            android::base::GetProperty("ro.vendor.sensors.notifier.light_sensors.primary", "");
+    if (prop.empty()) {
+        return false;
+    }
+    for (const auto& token : android::base::Split(prop, ",")) {
+        uint32_t id = 0;
+        if (android::base::ParseUint(android::base::Trim(token), &id) && id == sensorType) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void sendDisplayStateMsg(notify_t notifyType, int value) {
+    _oem_msg msg{};
+    msg.sensorType = kSensorTypeAmbientlightRaw;
+    msg.notifyType = notifyType;
+    msg.notifyTypeFloat = static_cast<float>(notifyType);
+    msg.value = static_cast<float>(value);
+    msg.unknown1 = 1.0f;
+    msg.unknown2 = 5.0f;
+    SscCalApiWrapper::getInstance().processMsg(&msg);
+}
+
 }  // namespace
 
 void RawLightNotifier::updateBacklight(uint32_t rawBacklight) {
@@ -165,16 +193,6 @@ bool RawLightNotifier::setSensorEnabled(bool enable) {
     return true;
 }
 
-void RawLightNotifier::syncCompensatorDisplayState(int dbvFd,
-                                                   std::optional<uint32_t> initialRawDbv) {
-    if (mCompensator == nullptr) {
-        return;
-    }
-    if (auto bkl = initialRawDbv ? initialRawDbv : readCurrentBrightness(dbvFd)) {
-        updateBacklight(*bkl);
-    }
-}
-
 RawLightNotifier::RawLightNotifier(sp<ISensorManager> manager) : SensorNotifier(manager) {
     int wakeFds[2] = {-1, -1};
     if (pipe2(wakeFds, O_CLOEXEC | O_NONBLOCK) == 0) {
@@ -182,6 +200,13 @@ RawLightNotifier::RawLightNotifier(sp<ISensorManager> manager) : SensorNotifier(
         mWakeWriteFd.reset(wakeFds[1]);
     } else {
         PLOG(WARNING) << "Failed to create RawLightNotifier wake pipe";
+    }
+
+    if (isHandledByLightNotifier(kSensorTypeAmbientlightRaw)) {
+        mForwardDisplayState = false;
+        LOG(INFO) << "Sensor " << kSensorTypeAmbientlightRaw
+                  << " is listed in ro.vendor.sensors.notifier.light_sensors.primary; "
+                     "deferring display-state notifications to LightNotifier";
     }
 
     auto compensator = std::make_shared<UDalsBleedCompensator>();
@@ -241,12 +266,25 @@ void RawLightNotifier::notify() {
         PLOG(WARNING) << "failed to open " << kDbvNode;
     }
 
+    android::base::unique_fd fpsFd;
+    if (mForwardDisplayState) {
+        fpsFd.reset(open(kDynamicFpsNode, O_RDONLY));
+        if (fpsFd.get() == -1) {
+            PLOG(WARNING) << "failed to open " << kDynamicFpsNode;
+        }
+    }
+
     std::vector<struct pollfd> pollfds;
     pollfds.push_back({.fd = powerFd.get(), .events = POLLERR | POLLPRI, .revents = POLLPRI});
     int dbvIdx = -1;
     if (dbvFd.get() != -1) {
         dbvIdx = static_cast<int>(pollfds.size());
         pollfds.push_back({.fd = dbvFd.get(), .events = POLLERR | POLLPRI, .revents = POLLPRI});
+    }
+    int fpsIdx = -1;
+    if (fpsFd.get() != -1) {
+        fpsIdx = static_cast<int>(pollfds.size());
+        pollfds.push_back({.fd = fpsFd.get(), .events = POLLERR | POLLPRI, .revents = POLLPRI});
     }
     int wakeIdx = -1;
     if (mWakeReadFd.get() != -1) {
@@ -260,8 +298,53 @@ void RawLightNotifier::notify() {
     bool powerEventSeen = false;
     bool isInitialRead = true;
     int lastPowerVal = -1;
+    int lastDbv = -1;
+    int lastFps = -1;
+    int lastSentPower = -1;
+    int lastSentFps = -1;
+    int lastSentBrightness = -1;
     std::optional<std::chrono::steady_clock::time_point> nextEnableRetry;
     auto enableRetryDelay = kInitialEnableRetryInterval;
+
+    auto syncDisplayState = [&]() {
+        if (!mForwardDisplayState) {
+            return;
+        }
+        // Keep POWER_STATE consistent with the panel_power_state = 5 continuous-splash boot
+        // fallback, and report BRIGHTNESS = 0 whenever RawLightNotifier is inactive (doze/off)
+        // so SSC falls back to hardware ALS for AOD instead of holding the last screen-on lux.
+        const int effPower = displayOn ? kPanelPowerOn : lastPowerVal;
+        const int effBrightness = displayOn ? lastDbv : 0;
+
+        auto sendPower = [&]() {
+            if (effPower >= 0 && effPower != lastSentPower) {
+                sendDisplayStateMsg(POWER_STATE, effPower);
+                lastSentPower = effPower;
+            }
+        };
+        auto sendFps = [&]() {
+            if (lastFps >= 0 && lastFps != lastSentFps) {
+                sendDisplayStateMsg(DISPLAY_FREQUENCY, lastFps);
+                lastSentFps = lastFps;
+            }
+        };
+        auto sendBrightness = [&]() {
+            if (effBrightness >= 0 && effBrightness != lastSentBrightness) {
+                sendDisplayStateMsg(BRIGHTNESS, effBrightness);
+                lastSentBrightness = effBrightness;
+            }
+        };
+
+        if (displayOn) {
+            sendPower();
+            sendFps();
+            sendBrightness();
+        } else {
+            sendBrightness();
+            sendPower();
+            sendFps();
+        }
+    };
 
     auto enterDisplayOn = [&](std::optional<uint32_t> initialRawDbv = std::nullopt) {
         wantDisplayOn = true;
@@ -270,7 +353,10 @@ void RawLightNotifier::notify() {
         }
         if (mCompensator != nullptr) {
             mCompensator->reset();
-            syncCompensatorDisplayState(dbvFd.get(), initialRawDbv);
+        }
+        if (auto bkl = initialRawDbv ? initialRawDbv : readCurrentBrightness(dbvFd.get())) {
+            lastDbv = static_cast<int>(*bkl);
+            updateBacklight(*bkl);
         }
         if (!setSensorEnabled(true)) {
             nextEnableRetry = std::chrono::steady_clock::now() + enableRetryDelay;
@@ -349,6 +435,7 @@ void RawLightNotifier::notify() {
         if (dbvIdx >= 0 && (pollfds[static_cast<size_t>(dbvIdx)].revents & (POLLERR | POLLPRI))) {
             int dbvVal = 0;
             if (readInt(pollfds[static_cast<size_t>(dbvIdx)].fd, &dbvVal) && dbvVal >= 0) {
+                lastDbv = dbvVal;
                 if (!displayOn) {
                     // Fallback for unpatched 6.6 kernels that leave panel_power_state at
                     // OFF (5) after continuous splash until first lock/unlock; AOD uses LP1/LP2.
@@ -373,12 +460,21 @@ void RawLightNotifier::notify() {
             }
         }
 
+        if (fpsIdx >= 0 && (pollfds[static_cast<size_t>(fpsIdx)].revents & (POLLERR | POLLPRI))) {
+            int fpsVal = 0;
+            if (readInt(pollfds[static_cast<size_t>(fpsIdx)].fd, &fpsVal) && fpsVal >= 0) {
+                lastFps = fpsVal;
+            }
+        }
+
         isInitialRead = false;
 
         if (wantDisplayOn && !displayOn && nextEnableRetry &&
             std::chrono::steady_clock::now() >= *nextEnableRetry) {
             enterDisplayOn();
         }
+
+        syncDisplayState();
 
         for (auto& pfd : pollfds) {
             pfd.revents = 0;
@@ -391,5 +487,6 @@ void RawLightNotifier::notify() {
     }
 
     enterDisplayOff(/*disableSensor=*/false);
+    syncDisplayState();
     mEnabled = false;
 }

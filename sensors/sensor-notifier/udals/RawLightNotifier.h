@@ -27,10 +27,9 @@ class RawLightNotifier : public SensorNotifier {
   private:
     void updateBacklight(uint32_t rawBacklight);
     bool setSensorEnabled(bool enable);
-    void syncCompensatorDisplayState(int dbvFd,
-                                     std::optional<uint32_t> initialRawDbv = std::nullopt);
 
     bool mEnabled = false;
+    bool mForwardDisplayState = true;
     int32_t mSamplingPeriodUs = 20000;
     android::base::unique_fd mWakeReadFd;
     android::base::unique_fd mWakeWriteFd;
