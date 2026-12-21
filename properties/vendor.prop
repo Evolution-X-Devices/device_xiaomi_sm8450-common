@@ -188,6 +188,12 @@ media.c2.hal.selection=aidl
 ro.vendor.extension_library=libqti-perfd-client.so
 vendor.perf.framepacing.enable=1
 
+# Power
+vendor.powerhal.disp.idle_support=false
+vendor.powerhal.interaction.max=5000
+vendor.powerhal.interaction.min=120
+vendor.powerhal.interaction.offset=0
+
 # Radio
 persist.dbg.volte_avail_ovr=1
 persist.dbg.vt_avail_ovr=1
