@@ -1,0 +1,2 @@
+# init.target.rc waits for the FastRPC nodes; without getattr every wait runs into its timeout
+allow vendor_init { vendor_qdsp_device vendor_xdsp_device }:chr_file getattr;
