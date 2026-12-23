@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2024 The LineageOS Project
+// Copyright (C) 2024, 2026 The LineageOS Project
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -61,5 +61,30 @@ cc_library_static {
 
     header_libs: [
         "xiaomi_sm8450_sensor_notifier_headers",
+    ],
+}
+
+cc_library_static {
+    name: "libxiaomi-udals-model",
+    vendor: true,
+    cpp_std: "gnu++20",
+
+    srcs: [
+        "udals/UDalsStockModel.cpp",
+    ],
+
+    shared_libs: [
+        "libjsoncpp",
+    ],
+
+    export_include_dirs: [
+        "udals",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffp-contract=off",
     ],
 }
