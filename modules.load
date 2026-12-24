@@ -1,3 +1,4 @@
+msm_sysstats.ko
 adsp_loader_dlkm.ko
 adsp_sleepmon.ko
 altmode-glink.ko
@@ -84,7 +85,6 @@ msm_performance.ko
 msm_sharedmem.ko
 msm_show_epoch.ko
 msm_show_resume_irq.ko
-msm_sysstats.ko
 msm_video.ko
 nb7vpq904m.ko
 nvmem_qfprom.ko
