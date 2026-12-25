@@ -1,3 +1,5 @@
+typeattribute devicesettings_app coredomain;
+
 app_domain(devicesettings_app)
 
 binder_use(devicesettings_app)
@@ -18,6 +20,7 @@ allow devicesettings_app {
   game_service
   gpu_service
   hint_service
+  lineage_health_interface_service
   media_session_service
   mediaextractor_service
   mediametrics_service

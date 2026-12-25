@@ -25,6 +25,7 @@ android_app {
     use_embedded_native_libs: true,
 
     static_libs: [
+        "org.lineageos.platform.internal",
         "org.lineageos.settings.resources",
         "SpaLib",
         "androidx.activity_activity-compose",

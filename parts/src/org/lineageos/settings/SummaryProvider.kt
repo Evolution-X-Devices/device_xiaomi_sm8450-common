@@ -11,7 +11,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import org.lineageos.settings.auxcamera.AuxCameraUtils
-import org.lineageos.settings.charge.ChargeBoostUtils
+import org.lineageos.settings.charge.ChargingUtils
 import org.lineageos.settings.saturation.SaturationUtils
 import org.lineageos.settings.thermal.ThermalUtils
 
@@ -33,13 +33,7 @@ class SummaryProvider : ContentProvider() {
             METHOD_AUX_CAMERA -> context.getString(
                 if (AuxCameraUtils.isEnabled(context)) R.string.tile_on else R.string.tile_off
             )
-            METHOD_CHARGE_BOOST -> context.getString(
-                if (ChargeBoostUtils.isSupported() && ChargeBoostUtils.isEnabled(context)) {
-                    R.string.tile_on
-                } else {
-                    R.string.tile_off
-                }
-            )
+            METHOD_CHARGING -> ChargingUtils.getSummary(context)
             METHOD_SATURATION -> "${SaturationUtils.get(context)}%"
             else -> return null
         }
@@ -66,6 +60,6 @@ class SummaryProvider : ContentProvider() {
         private const val METHOD_THERMAL = "thermalSummary"
         private const val METHOD_AUX_CAMERA = "auxCameraSummary"
         private const val METHOD_SATURATION = "saturationSummary"
-        private const val METHOD_CHARGE_BOOST = "chargeBoostSummary"
+        private const val METHOD_CHARGING = "chargingSummary"
     }
 }
