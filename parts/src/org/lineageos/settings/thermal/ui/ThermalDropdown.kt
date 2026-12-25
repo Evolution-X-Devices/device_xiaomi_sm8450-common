@@ -5,49 +5,61 @@
 
 package org.lineageos.settings.thermal.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.lineageos.settings.thermal.ThermalUtils.ThermalState
+import org.lineageos.settings.ui.expressiveMenuGroupShapes
 
-/**
- * Dropdown menu for selecting thermal profiles.
- */
+/** Dropdown menu for selecting thermal profiles. */
 @Composable
 fun ThermalDropdownMenu(
     expanded: Boolean,
     currentState: ThermalState,
     onDismiss: () -> Unit,
     onStateSelected: (ThermalState) -> Unit,
-    modifier: Modifier = Modifier
 ) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        modifier = modifier
-    ) {
-        ThermalState.values().forEach { state ->
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(state.label),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (state == currentState) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
+    val states = ThermalState.values()
+    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuGroup(
+            shapes = expressiveMenuGroupShapes(),
+            modifier = Modifier
+                .heightIn(max = 320.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            states.forEachIndexed { index, state ->
+                val selected = state == currentState
+                DropdownMenuItem(
+                    selected = selected,
+                    text = { Text(stringResource(state.label)) },
+                    shapes = MenuDefaults.itemShape(index = index, count = states.size),
+                    trailingContent = if (selected) {
+                        {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(MenuDefaults.TrailingIconSize),
+                            )
                         }
-                    )
-                },
-                onClick = { onStateSelected(state) }
-            )
+                    } else {
+                        null
+                    },
+                    onClick = { onStateSelected(state) },
+                )
+            }
         }
     }
 }

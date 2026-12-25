@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable
 data class AuxCameraUiState(
     val isAllowlist: Boolean = false,
     val isEnabled: Boolean = false,
+    val isLoading: Boolean = true,
     val apps: List<AuxCameraAppState> = emptyList(),
 )
 

@@ -7,7 +7,6 @@
 
 package org.lineageos.settings.auxcamera.ui
 
-import android.widget.ImageView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,13 +19,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.android.settingslib.spa.framework.theme.SettingsSpace
 import org.lineageos.settings.R
 import org.lineageos.settings.auxcamera.AuxCameraViewModel
 import org.lineageos.settings.ui.CheckCloseSwitch
+import org.lineageos.settings.ui.ExpressiveAppIcon
+import org.lineageos.settings.ui.ExpressiveFooter
 import org.lineageos.settings.ui.ExpressiveGroup
+import org.lineageos.settings.ui.ExpressiveLoadingBox
 import org.lineageos.settings.ui.ExpressiveRow
 import org.lineageos.settings.ui.ExpressiveScaffold
 import org.lineageos.settings.ui.ExpressiveSegment
@@ -79,25 +79,26 @@ fun AuxCameraScreen(
                 }
             }
 
+            if (uiState.isLoading) {
+                item { ExpressiveLoadingBox() }
+            } else if (uiState.apps.isEmpty()) {
+                item { ExpressiveFooter(stringResource(R.string.apps_empty)) }
+            }
+
             itemsIndexed(uiState.apps, key = { _, app -> app.packageName }) { index, app ->
                 ExpressiveSegment(index = index, count = uiState.apps.size) {
                     ExpressiveRow(
                         title = app.label,
-                        modifier = Modifier.expressiveInset(),
+                        modifier = Modifier
+                            .animateItem()
+                            .expressiveInset(),
                         enabled = uiState.isEnabled,
                         onClick = { viewModel.toggleApp(app.packageName, !app.enabled) },
-                        leading = {
-                            AndroidView(
-                                factory = { context ->
-                                    ImageView(context).apply { setImageDrawable(app.icon) }
-                                },
-                                modifier = Modifier.size(40.dp),
-                            )
-                        },
+                        leading = { ExpressiveAppIcon(app.icon) },
                         trailing = {
                             CheckCloseSwitch(
                                 checked = app.enabled,
-                                onCheckedChange = { viewModel.toggleApp(app.packageName, it) },
+                                onCheckedChange = null,
                                 enabled = uiState.isEnabled,
                             )
                         },

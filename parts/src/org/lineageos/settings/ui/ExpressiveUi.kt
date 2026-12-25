@@ -7,6 +7,10 @@
 
 package org.lineageos.settings.ui
 
+import android.graphics.drawable.Drawable
+import android.view.SoundEffectConstants
+import android.widget.ImageView
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,15 +38,18 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
@@ -54,7 +60,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -68,13 +73,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogProperties
 import com.android.settingslib.spa.framework.theme.SettingsDimension
 import com.android.settingslib.spa.framework.theme.SettingsRadius
@@ -87,17 +95,18 @@ import com.android.settingslib.spa.framework.theme.surfaceTone
 import com.android.settingslib.spa.widget.dialog.getDialogWidth
 import com.android.settingslib.spa.widget.ui.CategoryTitle
 import kotlin.math.roundToInt
+import org.lineageos.settings.R
 
 // ---------------------------------------------------------------------------
 // Shared Material 3 Expressive building blocks for the Parts screens.
 //
-// Trimmed from Evolver's ExpressiveUi.kt (packages_apps_Evolver, 60a30f0) and
+// Trimmed from Evolver's ExpressiveUi.kt (packages_apps_Evolver, cnb-q2) and
 // kept close to it so the two stay uniform: SettingsLib SPA tokens, 16dp
 // screen inset, 20dp grouped-card corners with 2dp gaps between rows,
 // surfaceBright row containers and full-pill buttons.
 //
-// Left out on purpose: scrollbar, focus rings and the font-aware typography
-// (Settings-only helpers), and the pickers, text fields and app lists.
+// Left out on purpose: the scrollbar and the font-aware typography (Settings-only
+// helpers), and the pickers and text fields.
 // ---------------------------------------------------------------------------
 
 /** Semantic colour roles for [ExpressiveStatusChip]. Mapped onto theme roles, never hard-coded. */
@@ -121,31 +130,46 @@ fun ExpressiveScreen(
 /** Horizontal screen inset for items that live outside a [ExpressiveGroup]. */
 fun Modifier.expressiveInset(): Modifier = padding(horizontal = SettingsSpace.small1)
 
-/** Top app bar with a back arrow over the page [content], on the theme background. */
+/**
+ * Page with the large title of stock Settings, which collapses into the bar as the [content]
+ * scrolls, on the theme background.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpressiveScaffold(
     title: String,
     onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val clickSound = rememberClickSound()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.settingsBackground,
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
+            LargeFlexibleTopAppBar(
+                title = { Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    FilledTonalIconButton(
+                        onClick = { clickSound(); onBack() },
+                        shapes = IconButtonDefaults.shapes(),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        ),
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.navigate_up),
                         )
                     }
                 },
+                actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.settingsBackground,
                     scrolledContainerColor = MaterialTheme.colorScheme.settingsBackground,
                 ),
+                scrollBehavior = scrollBehavior,
             )
         },
         content = content,
@@ -180,23 +204,11 @@ fun ExpressiveIcon(@DrawableRes id: Int) {
 }
 
 /**
- * Theme for every Expressive screen: SettingsTheme (SPA colours, typography, shapes) re-themed with
- * [MaterialExpressiveTheme] and the expressive [MotionScheme]. The colour scheme, shapes and
- * typography are passed explicitly: outside a nested expressive theme, [MaterialExpressiveTheme]
- * would otherwise fall back to its own defaults.
+ * Theme for every Expressive screen. SettingsTheme already is an expressive theme with the
+ * expressive motion scheme and inset focus rings, and Parts doesn't change its typography.
  */
 @Composable
-fun ExpressiveTheme(content: @Composable () -> Unit) {
-    SettingsTheme {
-        MaterialExpressiveTheme(
-            colorScheme = MaterialTheme.colorScheme,
-            shapes = MaterialTheme.shapes,
-            typography = MaterialTheme.typography,
-            motionScheme = MotionScheme.expressive(),
-            content = content,
-        )
-    }
-}
+fun ExpressiveTheme(content: @Composable () -> Unit) = SettingsTheme(content = content)
 
 /**
  * Pill buttons with an explicit pressed shape. [ButtonDefaults.shapes] resolves its shapes from
@@ -208,6 +220,16 @@ fun expressiveButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
     shape = SettingsShape.CornerFull,
     pressedShape = RoundedCornerShape(SettingsRadius.large2),
 )
+
+/**
+ * Click sound for Compose controls. Compose does not play the system click effect on its own, so
+ * rows, switches and buttons call this to match the AOSP preferences around them.
+ */
+@Composable
+internal fun rememberClickSound(): () -> Unit {
+    val view = LocalView.current
+    return remember(view) { { view.playSoundEffect(SoundEffectConstants.CLICK) } }
+}
 
 /** Shapes for the row currently being drawn by a [ExpressiveGroup]; null outside of a group. */
 private val LocalExpressiveRowShapes = compositionLocalOf<ListItemShapes?> { null }
@@ -235,6 +257,9 @@ object ExpressiveCorners {
     val last = RoundedCornerShape(
         topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer,
     )
+
+    /** Dropdown popup, same radius as the XML spinner popup. */
+    val popup = SettingsShape.CornerLarge3
 }
 
 /** 16dp at the sides and above and below the text frame, inside a 72dp minimum height. */
@@ -263,6 +288,14 @@ fun expressiveRowShapes(index: Int, count: Int): ListItemShapes {
         hoveredShape = resting,
     )
 }
+
+/** Menu group shapes with the XML spinner popup's corners, for every Expressive dropdown. */
+@Composable
+fun expressiveMenuGroupShapes(): MenuGroupShapes =
+    MenuDefaults.groupShape(index = 0, count = 1).copy(
+        shape = ExpressiveCorners.popup,
+        inactiveShape = ExpressiveCorners.popup,
+    )
 
 /**
  * Gives the rows inside [content] the segment shapes of row [index] of [count]. [ExpressiveGroup]
@@ -330,13 +363,14 @@ private fun ExpressiveListItem(
     headline: @Composable () -> Unit,
 ) {
     val shapes = currentExpressiveRowShapes()
+    val clickSound = rememberClickSound()
     val container = MaterialTheme.colorScheme.surfaceBright
     val trailingFrame: (@Composable () -> Unit)? = trailing?.let { t ->
         { ExpressiveTrailingFrame(t) }
     }
     if (onClick != null) {
         SegmentedListItem(
-            onClick = onClick,
+            onClick = { clickSound(); onClick() },
             shapes = shapes,
             modifier = modifier
                 .fillMaxWidth()
@@ -529,7 +563,7 @@ fun ExpressiveStatusChip(
 @Composable
 fun CheckCloseSwitch(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
@@ -578,7 +612,8 @@ fun ExpressiveSwitchRow(
         trailing = {
             CheckCloseSwitch(
                 checked = isChecked,
-                onCheckedChange = onChange,
+                // The row takes the tap, so the switch only shows the state.
+                onCheckedChange = null,
                 enabled = isEnabled,
             )
         },
@@ -693,6 +728,29 @@ fun ExpressiveDialog(
         shape = SettingsShape.CornerExtraLarge1,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         properties = properties,
+    )
+}
+
+/** Centred loading indicator for app lists. */
+@Composable
+fun ExpressiveLoadingBox(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = SettingsSpace.medium1),
+        contentAlignment = Alignment.Center,
+    ) {
+        ContainedLoadingIndicator()
+    }
+}
+
+/** Leading app icon for app lists. */
+@Composable
+fun ExpressiveAppIcon(icon: Drawable) {
+    AndroidView(
+        factory = { context -> ImageView(context) },
+        update = { it.setImageDrawable(icon) },
+        modifier = Modifier.size(40.dp),
     )
 }
 

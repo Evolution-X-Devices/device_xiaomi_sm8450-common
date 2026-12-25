@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +38,7 @@ import com.android.settingslib.spa.framework.theme.SettingsSpace
 import org.lineageos.settings.R
 import org.lineageos.settings.saturation.SaturationTileService
 import org.lineageos.settings.saturation.SaturationUtils
+import org.lineageos.settings.ui.ExpressiveCorners
 import org.lineageos.settings.ui.ExpressiveFooter
 import org.lineageos.settings.ui.ExpressiveGroup
 import org.lineageos.settings.ui.ExpressiveIcon
@@ -129,7 +129,7 @@ private fun SaturationPreview() {
         modifier = Modifier
             .padding(horizontal = SettingsSpace.small1, vertical = SettingsSpace.extraSmall4)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp)),
+            .clip(ExpressiveCorners.single),
     ) {
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
             Image(

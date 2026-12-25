@@ -102,6 +102,7 @@ class AuxCameraViewModel(
             _uiState.update {
                 it.copy(
                     isEnabled = utils.isEnabled(context),
+                    isLoading = false,
                     apps = apps,
                 )
             }
