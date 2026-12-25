@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -42,14 +43,13 @@ import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
@@ -60,6 +60,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,6 +74,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
@@ -106,7 +109,7 @@ import org.lineageos.settings.R
 // surfaceBright row containers and full-pill buttons.
 //
 // Left out on purpose: the scrollbar and the font-aware typography (Settings-only
-// helpers), and the pickers and text fields.
+// helpers), and the pickers and dialog text fields.
 // ---------------------------------------------------------------------------
 
 /** Semantic colour roles for [ExpressiveStatusChip]. Mapped onto theme roles, never hard-coded. */
@@ -257,9 +260,6 @@ object ExpressiveCorners {
     val last = RoundedCornerShape(
         topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer,
     )
-
-    /** Dropdown popup, same radius as the XML spinner popup. */
-    val popup = SettingsShape.CornerLarge3
 }
 
 /** 16dp at the sides and above and below the text frame, inside a 72dp minimum height. */
@@ -288,14 +288,6 @@ fun expressiveRowShapes(index: Int, count: Int): ListItemShapes {
         hoveredShape = resting,
     )
 }
-
-/** Menu group shapes with the XML spinner popup's corners, for every Expressive dropdown. */
-@Composable
-fun expressiveMenuGroupShapes(): MenuGroupShapes =
-    MenuDefaults.groupShape(index = 0, count = 1).copy(
-        shape = ExpressiveCorners.popup,
-        inactiveShape = ExpressiveCorners.popup,
-    )
 
 /**
  * Gives the rows inside [content] the segment shapes of row [index] of [count]. [ExpressiveGroup]
@@ -742,6 +734,41 @@ fun ExpressiveLoadingBox(modifier: Modifier = Modifier) {
     ) {
         ContainedLoadingIndicator()
     }
+}
+
+/** Pill-shaped search field for app lists, same as Evolver's. */
+@Composable
+fun ExpressiveSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val container = MaterialTheme.colorScheme.surfaceBright
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.search_apps)) },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.clear_search),
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = SettingsShape.CornerFull,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = container,
+            unfocusedContainerColor = container,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+        ),
+    )
 }
 
 /** Leading app icon for app lists. */

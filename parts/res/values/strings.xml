@@ -26,12 +26,14 @@
     <string name="tile_off">Off</string>
     <string name="navigate_up">Navigate up</string>
     <string name="apps_empty">No apps found</string>
+    <string name="search_apps">Search apps</string>
+    <string name="clear_search">Clear search</string>
 
     <!-- Thermal Profiles -->
     <string name="thermal_title">Thermal profiles</string>
     <string name="thermal_enable">Use thermal profiles</string>
     <string name="thermal_summary">Per-app thermal profile configuration</string>
-    <string name="thermal_apps_title">Apps</string>
+    <string name="thermal_choose">Choose a thermal profile</string>
     <string name="thermal_default">Default</string>
     <string name="thermal_benchmark">Benchmark</string>
     <string name="thermal_browser">Browser</string>
